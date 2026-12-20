@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>チャンネル発掘｜日本のYouTubeチャンネル</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23bb86fc'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23121212' stroke-width='6'/%3E%3Cpath d='M38 38 L52 52' stroke='%23121212' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M24 21 L24 35 L36 28 Z' fill='%23121212'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff9800'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23121212' stroke-width='6'/%3E%3Cpath d='M38 38 L52 52' stroke='%23121212' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M24 21 L24 35 L36 28 Z' fill='%23121212'/%3E%3C/svg%3E">
   <style>
     body {
       margin: 0;
@@ -21,7 +21,7 @@
       box-sizing: border-box;
     }
     h1 {
-      color: #bb86fc;
+      color: #ff9800;
       margin-bottom: 1rem;
       text-align: center;
     }
@@ -90,7 +90,7 @@
       gap: 4px;
     }
     .channel-info a {
-      color: #bb86fc;
+      color: #ff9800;
       font-weight: bold;
       text-decoration: none;
       font-size: 1.1rem;
@@ -105,8 +105,9 @@
       flex-shrink: 0;
     }
     .subscriber-count {
-      font-size: 0.9rem;
-      color: #aaa;
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #ffd180;
     }
     .meta {
       font-size: 0.8rem;
@@ -144,19 +145,66 @@
     }
     .notes summary { cursor: pointer; color: #ccc; }
     .notes li { margin: 4px 0; }
+
+    /* --- 登録者数の入力欄（オレンジ・必須） --- */
+    .search-box input[type="number"] {
+      border-color: #ff9800;
+      background: #2a1f10;
+    }
+    .search-box input[type="number"]::placeholder { color: #ffb74d; }
+    .search-box input[type="number"]:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.45);
+    }
+    .search-box input.invalid {
+      border-color: #ff5252;
+      box-shadow: 0 0 0 2px rgba(255, 82, 82, 0.4);
+    }
+    #formError {
+      width: 100%;
+      max-width: 800px;
+      margin: -10px 0 12px;
+      color: #ff8a80;
+      font-size: 0.9rem;
+    }
+
+    /* --- スマホ・狭い画面向け --- */
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      h1 { font-size: 1.5rem; }
+      .search-box input[type="text"] { flex: 1 1 100%; }
+      .search-box input[type="number"] {
+        flex: 1 1 calc(50% - 5px);
+        min-width: 0;
+        max-width: none !important;
+      }
+      .search-box button { flex: 1 1 100%; }
+      .options { flex-direction: column; align-items: stretch; gap: 8px; }
+      .options label { display: flex; flex-direction: column; gap: 4px; }
+      .options label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; gap: 8px; }
+      .options select { width: 100%; font-size: 1rem; padding: 0.5rem; }
+      #channelList { gap: 10px; }
+      .channel-card { padding: 10px 8px; gap: 8px; }
+      .channel-card img { width: 48px; height: 48px; }
+      .rank { width: 1.6em; font-size: 0.9rem; }
+      .channel-info a { font-size: 1rem; }
+      .meta { line-height: 1.4; }
+      #moreBtn, #extendBtn { width: 100%; }
+    }
   </style>
 </head>
 <body>
 
-  <h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#bb86fc'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
+  <h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#ff9800'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
   <p style="margin:0 0 20px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを、登録者数の多い順に探せます</p>
 
   <div class="search-box">
     <input id="searchInput" type="text" placeholder="チャンネル名で検索（例: ヨーヨー）">
-    <input id="minCount" type="number" placeholder="最低登録者数" style="max-width:140px;">
-    <input id="maxCount" type="number" placeholder="最高登録者数" style="max-width:140px;">
+    <input id="minCount" type="number" placeholder="最低登録者数（必須）" style="max-width:140px;">
+    <input id="maxCount" type="number" placeholder="最高登録者数（必須）" style="max-width:140px;">
     <button id="searchBtn">検索</button>
   </div>
+  <p id="formError" role="alert" hidden></p>
 
   <div class="options">
     <label>並び順
@@ -210,6 +258,16 @@
     const extendBtn = document.getElementById('extendBtn');
     const inferredChk = document.getElementById('inferredChk');
     const sortSelect = document.getElementById('sortSelect');
+    const formErrorEl = document.getElementById('formError');
+
+    function clearFormError() {
+      formErrorEl.hidden = true;
+      formErrorEl.innerHTML = '';
+      minCountInput.classList.remove('invalid');
+      maxCountInput.classList.remove('invalid');
+    }
+    minCountInput.addEventListener('input', clearFormError);
+    maxCountInput.addEventListener('input', clearFormError);
     const orderSelect = document.getElementById('orderSelect');
 
     function escapeHtml(str) {
@@ -340,7 +398,7 @@
 
     /** 各チャンネルの数字の表示 */
     function statsHtml(c) {
-      const subs = c.hiddenSubs ? '登録者数 非公開' : `${c.subscriberCount.toLocaleString('ja-JP')} 人`;
+      const subs = c.hiddenSubs ? '登録者 非公開' : `登録者 ${c.subscriberCount.toLocaleString('ja-JP')} 人`;
       const d = c.publishedAt ? new Date(c.publishedAt) : null;
       const opened = d && !isNaN(d) ? `${d.getFullYear()}年${d.getMonth() + 1}月` : '不明';
       return `<span class="subscriber-count">${subs}</span>` +
@@ -538,6 +596,30 @@
       const query = searchInput.value.trim();
       const min = parseInt(minCountInput.value, 10);
       const max = parseInt(maxCountInput.value, 10);
+
+      // 登録者数（最低・最高）の必須チェック
+      const errors = [];
+      const invalidInputs = [];
+      if (minCountInput.value.trim() === '' || isNaN(min)) {
+        errors.push('最低登録者数は必須です');
+        invalidInputs.push(minCountInput);
+      }
+      if (maxCountInput.value.trim() === '' || isNaN(max)) {
+        errors.push('最高登録者数は必須です');
+        invalidInputs.push(maxCountInput);
+      }
+      if (errors.length === 0 && min > max) {
+        errors.push('最低登録者数は、最高登録者数以下にしてください');
+        invalidInputs.push(minCountInput, maxCountInput);
+      }
+      if (errors.length > 0) {
+        formErrorEl.innerHTML = errors.map(escapeHtml).join('<br>');
+        formErrorEl.hidden = false;
+        invalidInputs.forEach(el => el.classList.add('invalid'));
+        invalidInputs[0].focus();
+        return; // 検索しない
+      }
+      clearFormError();
 
       // すぐに「検索中…」を表示する
       channelListEl.innerHTML = '<p>🔍 検索中…</p>';
