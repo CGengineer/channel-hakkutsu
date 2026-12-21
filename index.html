@@ -206,7 +206,8 @@
 <body>
 
   <h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#ff9800'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
-  <p style="margin:0 0 20px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを、登録者数の範囲で探せます</p>
+  <p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを登録者数で探せます</p>
+  <p id="quotaInfo" style="margin:0 0 20px;color:#888;font-size:0.85rem;text-align:center;"></p>
 
   <div class="search-box">
     <input id="searchInput" type="text" placeholder="チャンネル名で検索（空欄なら人気ジャンルから探します）">
@@ -240,8 +241,7 @@
         <option value="newest">開設が新しい順</option>
       </select>
     </label>
-    <label><input type="checkbox" id="inferredChk" checked> 国が未設定でも、名前が日本語のチャンネルを含める</label>
-    <label><input type="checkbox" id="favOnlyChk"> ★お気に入りだけ表示</label>
+    <label><input type="checkbox" id="nameOnlyChk" checked> キーワード検索：チャンネル名に検索語を含むものだけ</label>
   </div>
 
   <div id="channelList"></div>
@@ -268,6 +268,31 @@
     // YouTube Data API キー（HTTPリファラ制限をかけてください）
     const API_KEY = 'AIzaSyA21PXUPhrKXLc-O-ctxgKmNcFlvnIDTdw';
 
+    // ---------- クォータ使用量の目安（このブラウザでの推定値） ----------
+    // YouTube API へのリクエストを数える。search=100、それ以外=1。リセットは米国太平洋時間の0時。
+    const QUOTA_KEY = 'jpQuotaUsedV1';
+    const pacificDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+    function quotaUsed() {
+      try {
+        const q = JSON.parse(localStorage.getItem(QUOTA_KEY) || 'null');
+        return q && q.day === pacificDay() ? q.used : 0;
+      } catch (e) { return 0; }
+    }
+    function addQuota(n) {
+      try { localStorage.setItem(QUOTA_KEY, JSON.stringify({ day: pacificDay(), used: quotaUsed() + n })); } catch (e) { /* 無視 */ }
+      renderQuota();
+    }
+    function renderQuota() {
+      const el = document.getElementById('quotaInfo');
+      if (el) el.textContent = `今日の推定クォータ使用量：${quotaUsed().toLocaleString()} / 10,000（このブラウザ分のみ・日本時間の夕方にリセット）`;
+    }
+    const _origFetch = window.fetch.bind(window);
+    window.fetch = (input, ...rest) => {
+      const u = String(input);
+      if (u.includes('googleapis.com/youtube/v3/')) addQuota(u.includes('/v3/search') ? 100 : 1);
+      return _origFetch(input, ...rest);
+    };
+
     const searchInput = document.getElementById('searchInput');
     const minCountSel = document.getElementById('minCount');
     const maxCountSel = document.getElementById('maxCount');
@@ -275,8 +300,11 @@
     const channelListEl = document.getElementById('channelList');
     const moreBtn = document.getElementById('moreBtn');
     const extendBtn = document.getElementById('extendBtn');
-    const inferredChk = document.getElementById('inferredChk');
-    const favOnlyChk = document.getElementById('favOnlyChk');
+    // const inferredChk = document.getElementById('inferredChk');
+    // const favOnlyChk = document.getElementById('favOnlyChk');
+    const nameOnlyChk = document.getElementById('nameOnlyChk');
+    let searchQuery = '';
+    const norm = s => String(s).normalize('NFKC').toLowerCase();
     const sortSelect = document.getElementById('sortSelect');
     const formErrorEl = document.getElementById('formError');
 
@@ -413,7 +441,10 @@
     function filterAndShow(pool, showExtend) {
       const { min, max } = getRange();
       const base = favOnlyChk.checked ? Object.values(favs) : pool;
+      const words = (searchMode && nameOnlyChk.checked && !favOnlyChk.checked)
+        ? norm(searchQuery).split(/\s+/).filter(Boolean) : [];
       topList = base
+        .filter(c => words.every(w => norm(c.title).includes(w)))
         .filter(c => (inferredChk.checked || !c.inferred) &&
                      c.subscriberCount >= min &&
                      (isNaN(max) || c.subscriberCount <= max))
@@ -492,18 +523,26 @@
       moreBtn.hidden = true;
       extendBtn.hidden = true;
       try {
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(query)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}`;
-        const searchData = await (await fetch(url)).json();
-        if (searchData.error) throw new Error(searchData.error.message);
-        const ids = (searchData.items || []).map(it => it.id.channelId);
-
+        // 2ページ分（最大100件・約200クォータ）の候補を集める
         const pool = new Map();
-        if (ids.length > 0) {
+        let pageToken = '';
+        for (let page = 0; page < 2; page++) {
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(query)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}` +
+                      (pageToken ? `&pageToken=${pageToken}` : '');
+          const searchData = await (await fetch(url)).json();
+          if (searchData.error) throw new Error(searchData.error.message);
+          const ids = (searchData.items || []).map(it => it.id.channelId);
+          if (ids.length === 0) break;
+
           const chUrl = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${ids.join(',')}&key=${API_KEY}`;
           const chData = await (await fetch(chUrl)).json();
           if (chData.error) throw new Error(chData.error.message);
           (chData.items || []).forEach(it => { const c = toChannel(it); if (c) pool.set(c.id, c); });
+
+          pageToken = searchData.nextPageToken;
+          if (!pageToken) break;
         }
+        searchQuery = query;
         searchMode = true;
         searchPool = [...pool.values()];
         filterAndShow(searchPool, false);
@@ -635,7 +674,7 @@
         if (cached) { updateExtendLabel(cached.items.length); filterAndShow(cached.items, true); }
       }
     }
-    [minCountSel, maxCountSel, sortSelect, inferredChk, favOnlyChk].forEach(el => el.addEventListener('change', refilter));
+    [minCountSel, maxCountSel, sortSelect, inferredChk, favOnlyChk, nameOnlyChk].forEach(el => el.addEventListener('change', refilter));
 
     // かんたん指定
     document.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
@@ -648,6 +687,11 @@
     searchBtn.addEventListener('click', async () => {
       if (!validateRange()) return;
       const query = searchInput.value.trim();
+      if (!query) {
+        const c = readCache();
+        const fresh = c && Date.now() - c.time < 24 * 60 * 60 * 1000;
+        if (!fresh && !confirm('キーワード空欄の検索は、約1,200クォータを使います（1日の上限は10,000）。実行しますか？')) return;
+      }
       favOnlyChk.checked = false;
       searchBtn.disabled = true;
       searchBtn.textContent = '検索中…';
@@ -662,7 +706,18 @@
     searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchBtn.click(); });
 
     // 初期表示
-    document.addEventListener('DOMContentLoaded', () => loadTopChannels());
+    // 開いただけではAPIを使わない。保存済みの候補があればそれを表示し、なければ案内だけ出す。
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQuota();
+      const cached = readCache();
+      if (cached && cached.items.length) {
+        updateExtendLabel(cached.items.length);
+        searchMode = false;
+        filterAndShow(cached.items, true);
+      } else {
+        channelListEl.innerHTML = '<p>上の「検索」を押すと始まります。<br>（キーワード空欄：約1,200クォータ／キーワードあり：約200クォータ）</p>';
+      }
+    });
   </script>
 </body>
 </html>
