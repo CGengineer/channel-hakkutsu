@@ -20,68 +20,143 @@
       padding: 20px;
       box-sizing: border-box;
     }
-    h1 { color: #ff9800; margin-bottom: 1rem; text-align: center; }
+
+    h1 {
+      color: #ff9800;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
     button {
-      padding: 0.8rem 1.5rem;
+      padding: 0.9rem 1.2rem;
       font-size: 1rem;
       border: none;
-      border-radius: 4px;
+      border-radius: 8px;
       background: #333;
       color: #fff;
       cursor: pointer;
       transition: background 0.3s;
+      min-height: 48px;
     }
+
     button:hover { background: #444; }
     button:disabled { opacity: 0.6; cursor: default; }
 
-    /* --- 検索フォーム --- */
     .search-box {
       margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+      align-items: flex-end;
+      gap: 12px;
       width: 100%;
       max-width: 800px;
     }
+
     .search-box input[type="text"] {
       flex: 1 1 100%;
-      padding: 0.6rem;
+      padding: 0.75rem;
       font-size: 1rem;
       background: #222;
       color: #eee;
       border: 1px solid #555;
-      border-radius: 4px;
+      border-radius: 8px;
       box-sizing: border-box;
+      min-height: 48px;
     }
+
     .range-group {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
+      align-items: flex-end;
+      gap: 10px;
       flex-wrap: wrap;
+      width: 100%;
       color: #ffb74d;
+      font-size: 0.92rem;
+      background: #181818;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+
+    .range-title {
+      width: 100%;
+      font-weight: bold;
+      color: #ffb74d;
+      margin-bottom: 2px;
+    }
+
+    .range-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 140px;
+      min-width: 120px;
+    }
+
+    .range-field label {
+      font-size: 0.85rem;
+      color: #cfcfcf;
+    }
+
+    .range-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-input-wrap input {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      background: #2a1f10;
+      color: #eee;
+      border: 1px solid #ff9800;
+      border-radius: 8px;
+      box-sizing: border-box;
+      min-height: 48px;
+    }
+
+    .range-input-wrap input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(255,152,0,.45);
+    }
+
+    .range-input-wrap input.invalid {
+      border-color: #ff5252;
+      box-shadow: 0 0 0 2px rgba(255,82,82,.4);
+    }
+
+    .unit {
+      color: #ffcc80;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .range-sep {
+      align-self: center;
+      color: #aaa;
+      font-size: 1rem;
+      padding-bottom: 12px;
+    }
+
+    #searchBtn {
+      background: #ff9800;
+      color: #121212;
+      font-weight: bold;
+      min-width: 140px;
+    }
+
+    #searchBtn:hover { background: #ffb74d; }
+
+    #formError {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 0 10px;
+      color: #ff8a80;
       font-size: 0.9rem;
     }
-    select {
-      background: #222;
-      color: #eee;
-      border: 1px solid #555;
-      border-radius: 4px;
-      padding: 0.5rem;
-      font-size: 0.95rem;
-    }
-    .range-group select {
-      border-color: #ff9800;
-      background: #2a1f10;
-    }
-    .range-group select:focus { outline: none; box-shadow: 0 0 0 2px rgba(255,152,0,.45); }
-    .range-group select.invalid { border-color: #ff5252; box-shadow: 0 0 0 2px rgba(255,82,82,.4); }
-    #searchBtn { background: #ff9800; color: #121212; font-weight: bold; }
-    #searchBtn:hover { background: #ffb74d; }
-    #formError { width: 100%; max-width: 800px; margin: 0 0 10px; color: #ff8a80; font-size: 0.9rem; }
 
-    /* --- プリセット --- */
     .presets {
       width: 100%;
       max-width: 800px;
@@ -93,17 +168,22 @@
       font-size: 0.85rem;
       color: #888;
     }
+
     .chip {
-      padding: 0.35rem 0.8rem;
-      font-size: 0.85rem;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.9rem;
       border-radius: 999px;
       background: #1e1e1e;
       border: 1px solid #444;
       color: #ddd;
+      min-height: 44px;
     }
-    .chip:hover { background: #2a2a2a; border-color: #ff9800; }
 
-    /* --- オプション --- */
+    .chip:hover {
+      background: #2a2a2a;
+      border-color: #ff9800;
+    }
+
     .options {
       width: 100%;
       max-width: 800px;
@@ -115,9 +195,23 @@
       font-size: 0.9rem;
       color: #aaa;
     }
-    .options label { display: flex; align-items: center; gap: 6px; }
 
-    /* --- 結果 --- */
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .options select {
+      background: #222;
+      color: #eee;
+      border: 1px solid #555;
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      min-height: 48px;
+    }
+
     #channelList {
       width: 100%;
       max-width: 800px;
@@ -126,10 +220,32 @@
       gap: 12px;
       margin-top: 10px;
     }
-    #channelList > p { grid-column: 1 / -1; text-align: center; margin: 4px 0; }
-    .result-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .result-head p { margin: 0; text-align: left !important; }
-    .csv-btn { padding: 0.4rem 0.9rem; font-size: 0.85rem; }
+
+    #channelList > p {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin: 4px 0;
+    }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-head p {
+      margin: 0;
+      text-align: left !important;
+    }
+
+    .csv-btn {
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      min-height: 44px;
+    }
+
     .channel-card {
       background: #1e1e1e;
       border-radius: 8px;
@@ -138,14 +254,24 @@
       gap: 10px;
       align-items: center;
     }
+
     .channel-card img {
-      width: 56px; height: 56px;
+      width: 56px;
+      height: 56px;
       object-fit: cover;
       border-radius: 50%;
       flex-shrink: 0;
       background: #333;
     }
-    .channel-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+
+    .channel-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
     .channel-info a {
       color: #ff9800;
       font-weight: bold;
@@ -153,11 +279,34 @@
       font-size: 1.1rem;
       overflow-wrap: anywhere;
     }
+
     .channel-info a:hover { text-decoration: underline; }
-    .rank { width: 2.2em; text-align: right; color: #888; font-weight: bold; flex-shrink: 0; }
-    .subscriber-count { font-size: 1.05rem; font-weight: bold; color: #ffd180; }
-    .meta { font-size: 0.8rem; color: #888; }
-    .desc { font-size: 0.8rem; color: #777; overflow-wrap: anywhere; }
+
+    .rank {
+      width: 2.2em;
+      text-align: right;
+      color: #888;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .subscriber-count {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #ffd180;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: #888;
+    }
+
+    .desc {
+      font-size: 0.8rem;
+      color: #777;
+      overflow-wrap: anywhere;
+    }
+
     .fav {
       background: none;
       padding: 0.3rem 0.5rem;
@@ -165,13 +314,31 @@
       line-height: 1;
       color: #555;
       flex-shrink: 0;
+      min-height: auto;
     }
-    .fav:hover { background: none; color: #ffcc80; }
+
+    .fav:hover {
+      background: none;
+      color: #ffcc80;
+    }
+
     .fav.on { color: #ffc107; }
 
-    .more-buttons { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 20px 0; width: 100%; max-width: 800px; }
+    .more-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      width: 100%;
+      max-width: 800px;
+    }
 
-    /* --- 注意書き（下部） --- */
+    .more-buttons button {
+      width: 100%;
+      max-width: 420px;
+    }
+
     .notes {
       width: 100%;
       max-width: 800px;
@@ -184,50 +351,129 @@
       color: #aaa;
       margin: 10px 0 30px;
     }
-    .notes summary { cursor: pointer; color: #ccc; }
+
+    .notes summary {
+      cursor: pointer;
+      color: #ccc;
+    }
+
     .notes li { margin: 4px 0; }
 
     @media (max-width: 600px) {
       body { padding: 12px; }
       h1 { font-size: 1.5rem; }
-      .range-group select { flex: 1 1 40%; min-width: 0; }
-      .search-box button { flex: 1 1 100%; }
-      .options { flex-direction: column; align-items: stretch; gap: 8px; }
-      .options select { width: 100%; font-size: 1rem; padding: 0.5rem; }
+
+      .search-box {
+        gap: 10px;
+      }
+
+      .range-group {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .range-field {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .range-sep {
+        width: 100%;
+        text-align: center;
+        padding: 0;
+      }
+
+      #searchBtn {
+        width: 100%;
+      }
+
+      .options {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .options label {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .options select {
+        width: 100%;
+        font-size: 1rem;
+      }
+
       #channelList { gap: 10px; }
-      .channel-card { padding: 10px 8px; gap: 8px; }
-      .channel-card img { width: 48px; height: 48px; }
-      .rank { width: 1.6em; font-size: 0.9rem; }
-      .channel-info a { font-size: 1rem; }
-      .more-buttons button { width: 100%; }
+
+      .channel-card {
+        padding: 10px 8px;
+        gap: 8px;
+      }
+
+      .channel-card img {
+        width: 48px;
+        height: 48px;
+      }
+
+      .rank {
+        width: 1.6em;
+        font-size: 0.9rem;
+      }
+
+      .channel-info a {
+        font-size: 1rem;
+      }
+
+      .chip {
+        flex: 1 1 calc(50% - 8px);
+        justify-content: center;
+      }
     }
   </style>
 </head>
 <body>
 
   <h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#ff9800'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
-  <p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを登録者数で探せます</p>
+  <p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを、登録者数の範囲で探せます</p>
   <p id="quotaInfo" style="margin:0 0 20px;color:#888;font-size:0.85rem;text-align:center;"></p>
 
   <div class="search-box">
     <input id="searchInput" type="text" placeholder="チャンネル名で検索（空欄なら人気ジャンルから探します）">
+
     <div class="range-group">
-      登録者数
-      <select id="minCount" aria-label="最低登録者数"></select>
-      〜
-      <select id="maxCount" aria-label="最高登録者数"></select>
+      <div class="range-title">登録者数（万人）</div>
+
+      <div class="range-field">
+        <label for="minCount">下限</label>
+        <div class="range-input-wrap">
+          <input id="minCount" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 1">
+          <span class="unit">万人以上</span>
+        </div>
+      </div>
+
+      <div class="range-sep">〜</div>
+
+      <div class="range-field">
+        <label for="maxCount">上限</label>
+        <div class="range-input-wrap">
+          <input id="maxCount" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 2">
+          <span class="unit">万人以下</span>
+        </div>
+      </div>
     </div>
+
     <button id="searchBtn">検索</button>
   </div>
+
   <p id="formError" role="alert" hidden></p>
 
   <div class="presets">
     かんたん指定：
-    <button class="chip" data-min="0" data-max="10000">〜1万人</button>
-    <button class="chip" data-min="10000" data-max="100000">1万〜10万人</button>
-    <button class="chip" data-min="100000" data-max="1000000">10万〜100万人</button>
-    <button class="chip" data-min="1000000" data-max="">100万人〜</button>
-    <button class="chip" data-min="0" data-max="">リセット</button>
+    <button class="chip" data-min="0" data-max="1">〜1万人</button>
+    <button class="chip" data-min="1" data-max="10">1万〜10万人</button>
+    <button class="chip" data-min="10" data-max="100">10万〜100万人</button>
+    <button class="chip" data-min="100" data-max="">100万人〜</button>
+    <button class="chip" data-min="" data-max="">リセット</button>
   </div>
 
   <div class="options">
@@ -241,7 +487,6 @@
         <option value="newest">開設が新しい順</option>
       </select>
     </label>
-    <label><input type="checkbox" id="nameOnlyChk" checked> キーワード検索：チャンネル名に検索語を含むものだけ</label>
   </div>
 
   <div id="channelList"></div>
@@ -258,34 +503,38 @@
       <li><b>候補に入らなかったチャンネルは表示されません。</b>特に登録者数の少ないチャンネルは数が非常に多く、候補から漏れやすくなっています。「小さいチャンネルを探す」を押すと、候補が増えます（1回あたり約1,000クォータ）。</li>
       <li><b>登録者数の範囲は、集めた候補の中での絞り込みです。</b>範囲を変えても通信はせず、手元の候補から即座に絞り込みます。</li>
       <li>登録者数は YouTube が概算（上位3桁）で返す数値です。登録者数を非公開にしているチャンネルは「非公開」と表示し、登録者数順では最後になります。</li>
-      <li>国が「日本」のチャンネルが対象です。国が未設定でも名前に日本語を含むものは、チェックボックスで含められます（中国語名が混ざることがあります）。</li>
       <li>キーワードなしで出る一覧は、複数ジャンルのキーワードで集めた候補の中での順位で、日本全体の正式なランキングではありません。候補とお気に入りはこのブラウザに保存されます（候補は24時間）。</li>
       <li>「quota」のエラーが出たときは、YouTube API の1日の利用上限に達しています。日本時間の夕方ごろにリセットされます。</li>
     </ul>
   </details>
 
   <script>
-    // YouTube Data API キー（HTTPリファラ制限をかけてください）
     const API_KEY = 'AIzaSyA21PXUPhrKXLc-O-ctxgKmNcFlvnIDTdw';
 
-    // ---------- クォータ使用量の目安（このブラウザでの推定値） ----------
-    // YouTube API へのリクエストを数える。search=100、それ以外=1。リセットは米国太平洋時間の0時。
     const QUOTA_KEY = 'jpQuotaUsedV1';
     const pacificDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+
     function quotaUsed() {
       try {
         const q = JSON.parse(localStorage.getItem(QUOTA_KEY) || 'null');
         return q && q.day === pacificDay() ? q.used : 0;
-      } catch (e) { return 0; }
+      } catch (e) {
+        return 0;
+      }
     }
+
     function addQuota(n) {
-      try { localStorage.setItem(QUOTA_KEY, JSON.stringify({ day: pacificDay(), used: quotaUsed() + n })); } catch (e) { /* 無視 */ }
+      try {
+        localStorage.setItem(QUOTA_KEY, JSON.stringify({ day: pacificDay(), used: quotaUsed() + n }));
+      } catch (e) {}
       renderQuota();
     }
+
     function renderQuota() {
       const el = document.getElementById('quotaInfo');
       if (el) el.textContent = `今日の推定クォータ使用量：${quotaUsed().toLocaleString()} / 10,000（このブラウザ分のみ・日本時間の夕方にリセット）`;
     }
+
     const _origFetch = window.fetch.bind(window);
     window.fetch = (input, ...rest) => {
       const u = String(input);
@@ -294,430 +543,51 @@
     };
 
     const searchInput = document.getElementById('searchInput');
-    const minCountSel = document.getElementById('minCount');
-    const maxCountSel = document.getElementById('maxCount');
+    const minCountInput = document.getElementById('minCount');
+    const maxCountInput = document.getElementById('maxCount');
     const searchBtn = document.getElementById('searchBtn');
     const channelListEl = document.getElementById('channelList');
     const moreBtn = document.getElementById('moreBtn');
     const extendBtn = document.getElementById('extendBtn');
-    // const inferredChk = document.getElementById('inferredChk');
-    // const favOnlyChk = document.getElementById('favOnlyChk');
-    const nameOnlyChk = document.getElementById('nameOnlyChk');
-    let searchQuery = '';
-    const norm = s => String(s).normalize('NFKC').toLowerCase();
     const sortSelect = document.getElementById('sortSelect');
     const formErrorEl = document.getElementById('formError');
 
-    // ---------- 登録者数コンボボックス（1万単位） ----------
-    // 1,000 / 5,000 → 1万〜100万（1万刻み）→ 200万〜1,000万（100万刻み）
-    const STEPS = [1000, 5000];
-    for (let m = 1; m <= 100; m++) STEPS.push(m * 10000);
-    for (let m = 200; m <= 1000; m += 100) STEPS.push(m * 10000);
+    let searchQuery = '';
+    const norm = s => String(s).normalize('NFKC').toLowerCase();
 
-    function labelOf(n) {
-      if (n >= 10000) return `${(n / 10000).toLocaleString('ja-JP')}万人`;
-      return `${n.toLocaleString('ja-JP')}人`;
+    function toActualSubsFromMan(value) {
+      const n = parseInt(value, 10);
+      return isNaN(n) ? NaN : n * 10000;
     }
-    (function buildCombos() {
-      minCountSel.innerHTML = '<option value="0">下限なし</option>' +
-        STEPS.map(n => `<option value="${n}">${labelOf(n)}以上</option>`).join('');
-      maxCountSel.innerHTML = '<option value="">上限なし</option>' +
-        STEPS.map(n => `<option value="${n}">${labelOf(n)}以下</option>`).join('');
-    })();
 
     function getRange() {
-      const min = parseInt(minCountSel.value, 10);
-      const max = parseInt(maxCountSel.value, 10); // 上限なしは NaN
-      return { min: isNaN(min) ? 0 : min, max };
+      const min = toActualSubsFromMan(minCountInput.value);
+      const max = toActualSubsFromMan(maxCountInput.value);
+      return { min, max };
     }
 
     function clearFormError() {
       formErrorEl.hidden = true;
       formErrorEl.textContent = '';
-      minCountSel.classList.remove('invalid');
-      maxCountSel.classList.remove('invalid');
+      minCountInput.classList.remove('invalid');
+      maxCountInput.classList.remove('invalid');
     }
+
     function validateRange() {
       const { min, max } = getRange();
-      if (!isNaN(max) && min > max) {
-        formErrorEl.textContent = '最低登録者数は、最高登録者数以下にしてください';
+      if (!isNaN(min) && min < 0) {
+        formErrorEl.textContent = '最低登録者数は0以上にしてください';
         formErrorEl.hidden = false;
-        minCountSel.classList.add('invalid');
-        maxCountSel.classList.add('invalid');
+        minCountInput.classList.add('invalid');
         return false;
       }
-      clearFormError();
-      return true;
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-    }
-
-    // ---------- お気に入り ----------
-    const FAV_KEY = 'jpFavChannelsV1';
-    function loadFavs() {
-      try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { return {}; }
-    }
-    let favs = loadFavs();
-    function saveFavs() {
-      try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) { /* 無視 */ }
-    }
-
-    // ---------- チャンネル変換 ----------
-    const JP_CHARS = /[\u3040-\u30ff\u4e00-\u9fff]/;
-
-    /** 国がJP、または国が未設定で名前に日本語を含むものだけ返す（後者は inferred: true） */
-    function toChannel(it) {
-      const country = it.snippet.country || '';
-      const title = it.snippet.title;
-      if (country !== 'JP' && !(country === '' && JP_CHARS.test(title))) return null;
-      return {
-        id: it.id,
-        title,
-        desc: (it.snippet.description || '').replace(/\s+/g, ' ').trim().slice(0, 90),
-        thumbnail: it.snippet.thumbnails?.default?.url || '',
-        subscriberCount: parseInt(it.statistics?.subscriberCount, 10) || 0,
-        hiddenSubs: it.statistics?.hiddenSubscriberCount === true,
-        viewCount: parseInt(it.statistics?.viewCount, 10) || 0,
-        videoCount: parseInt(it.statistics?.videoCount, 10) || 0,
-        publishedAt: it.snippet.publishedAt || '',
-        inferred: country !== 'JP'
-      };
-    }
-
-    const TOP_KEYWORDS = ['日本', 'ゲーム実況', '音楽', 'VTuber', 'アニメ', '料理',
-                          'ニュース', 'キッズ 子供', 'お笑い', 'スポーツ', 'ASMR', '旅行'];
-    const TOP_CACHE_KEY = 'jpTopChannelsV4';
-
-    let topList = [];        // 絞り込み・並べ替え済みの全候補
-    let searchMode = false;  // true: キーワード検索の結果を表示中
-    let searchPool = [];     // キーワード検索で集めた全チャンネル（絞り込み前）
-    let shownCount = 100;
-
-    const avg = c => c.videoCount ? c.viewCount / c.videoCount : 0;
-    const SORTERS = {
-      subs:     (a, b) => b.subscriberCount - a.subscriberCount,
-      views:    (a, b) => b.viewCount - a.viewCount,
-      avgViews: (a, b) => avg(b) - avg(a),
-      videos:   (a, b) => b.videoCount - a.videoCount,
-      newest:   (a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''),
-      subsAsc:  (a, b) => (a.hiddenSubs - b.hiddenSubs) || (a.subscriberCount - b.subscriberCount)
-    };
-    const SORT_LABELS = {
-      subs: '登録者数が多い順', views: '総再生回数が多い順', avgViews: '1本あたり再生数が多い順',
-      videos: '動画本数が多い順', newest: '開設が新しい順', subsAsc: '登録者数が少ない順'
-    };
-
-    // ---------- 表示 ----------
-    function fmtSubs(c) {
-      if (c.hiddenSubs) return '非公開';
-      const n = c.subscriberCount;
-      if (n >= 10000) return (n / 10000).toFixed(n >= 1000000 ? 0 : 1).replace(/\.0$/, '') + '万人';
-      return n.toLocaleString('ja-JP') + '人';
-    }
-
-    function headerHtml() {
-      let hint = '';
-      if (topList.length < 30 && !favOnlyChk.checked) {
-        hint = searchMode
-          ? '<br>※ キーワード検索は最大50件の候補から絞り込んでいます。条件をゆるめるか、別のキーワードをお試しください。'
-          : '<br>※ 候補の中から絞り込んでいるため、少なめです。範囲をゆるめるか、下の「小さいチャンネルを探す」で候補を増やしてください。';
+      if (!isNaN(max) && max < 0) {
+        formErrorEl.textContent = '最高登録者数は0以上にしてください';
+        formErrorEl.hidden = false;
+        maxCountInput.classList.add('invalid');
+        return false;
       }
-      return `<div class="result-head"><p>${topList.length.toLocaleString()}件見つかりました（${SORT_LABELS[sortSelect.value] || ''}）${hint}</p>` +
-             `<button class="csv-btn" id="csvBtn">CSVで保存</button></div>`;
-    }
-
-    function statsHtml(c) {
-      const d = c.publishedAt ? new Date(c.publishedAt) : null;
-      const opened = d && !isNaN(d) ? `${d.getFullYear()}年${d.getMonth() + 1}月` : '不明';
-      const a = Math.round(avg(c));
-      return `<span class="subscriber-count" title="${c.hiddenSubs ? '' : c.subscriberCount.toLocaleString('ja-JP') + '人（概算）'}">登録者 ${fmtSubs(c)}</span>` +
-             `<span class="meta">総再生 ${c.viewCount.toLocaleString('ja-JP')} 回 ・ 動画 ${c.videoCount.toLocaleString('ja-JP')} 本 ・ 1本平均 ${a.toLocaleString('ja-JP')} 回 ・ 開設 ${opened}</span>`;
-    }
-
-    function filterAndShow(pool, showExtend) {
-      const { min, max } = getRange();
-      const base = favOnlyChk.checked ? Object.values(favs) : pool;
-      const words = (searchMode && nameOnlyChk.checked && !favOnlyChk.checked)
-        ? norm(searchQuery).split(/\s+/).filter(Boolean) : [];
-      topList = base
-        .filter(c => words.every(w => norm(c.title).includes(w)))
-        .filter(c => (inferredChk.checked || !c.inferred) &&
-                     c.subscriberCount >= min &&
-                     (isNaN(max) || c.subscriberCount <= max))
-        .sort(SORTERS[sortSelect.value] || SORTERS.subs);
-      shownCount = 100;
-      renderTop(showExtend);
-    }
-
-    function renderTop(showExtend = true) {
-      extendBtn.hidden = !showExtend || favOnlyChk.checked;
-      if (topList.length === 0) {
-        channelListEl.innerHTML = favOnlyChk.checked
-          ? '<p>この条件に合うお気に入りがありません。（チャンネルの ☆ を押すと追加できます）</p>'
-          : '<p>条件に合うチャンネルがありません。</p>';
-        moreBtn.hidden = true;
-        return;
-      }
-      channelListEl.innerHTML = headerHtml() + topList.slice(0, shownCount).map((c, i) => `
-        <div class="channel-card">
-          <span class="rank">${i + 1}</span>
-          <img src="${escapeHtml(c.thumbnail)}" alt="" loading="lazy">
-          <div class="channel-info">
-            <a href="https://www.youtube.com/channel/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a>
-            ${statsHtml(c)}
-            ${c.desc ? `<span class="desc">${escapeHtml(c.desc)}</span>` : ''}
-          </div>
-          <button class="fav ${favs[c.id] ? 'on' : ''}" data-id="${escapeHtml(c.id)}" aria-label="お気に入り" title="お気に入り">${favs[c.id] ? '★' : '☆'}</button>
-        </div>
-      `).join('');
-      moreBtn.hidden = shownCount >= topList.length;
-    }
-
-    // お気に入り・CSV（イベント委譲）
-    channelListEl.addEventListener('click', e => {
-      const favBtn = e.target.closest('.fav');
-      if (favBtn) {
-        const id = favBtn.dataset.id;
-        const c = topList.find(x => x.id === id);
-        if (!c) return;
-        if (favs[id]) delete favs[id]; else favs[id] = c;
-        saveFavs();
-        if (favOnlyChk.checked) {
-          refilter(); // お気に入り表示中は外したら消す
-        } else {
-          favBtn.classList.toggle('on', !!favs[id]);
-          favBtn.textContent = favs[id] ? '★' : '☆';
-        }
-        return;
-      }
-      if (e.target.closest('#csvBtn')) downloadCsv();
-    });
-
-    function downloadCsv() {
-      const q = s => `"${String(s).replace(/"/g, '""')}"`;
-      const rows = [['順位', 'チャンネル名', 'URL', '登録者数', '総再生回数', '動画本数', '開設日']];
-      topList.forEach((c, i) => rows.push([
-        i + 1, q(c.title), `https://www.youtube.com/channel/${c.id}`,
-        c.hiddenSubs ? '非公開' : c.subscriberCount, c.viewCount, c.videoCount, (c.publishedAt || '').slice(0, 10)
-      ]));
-      const blob = new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'youtube-channels.csv';
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    moreBtn.addEventListener('click', () => {
-      shownCount += 100;
-      renderTop(!extendBtn.hidden || !searchMode);
-    });
-
-    // ---------- キーワード検索 ----------
-    async function searchChannels(query) {
-      channelListEl.innerHTML = '<p>🔍 検索中…</p>';
-      moreBtn.hidden = true;
-      extendBtn.hidden = true;
-      try {
-        // 2ページ分（最大100件・約200クォータ）の候補を集める
-        const pool = new Map();
-        let pageToken = '';
-        for (let page = 0; page < 2; page++) {
-          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(query)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}` +
-                      (pageToken ? `&pageToken=${pageToken}` : '');
-          const searchData = await (await fetch(url)).json();
-          if (searchData.error) throw new Error(searchData.error.message);
-          const ids = (searchData.items || []).map(it => it.id.channelId);
-          if (ids.length === 0) break;
-
-          const chUrl = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${ids.join(',')}&key=${API_KEY}`;
-          const chData = await (await fetch(chUrl)).json();
-          if (chData.error) throw new Error(chData.error.message);
-          (chData.items || []).forEach(it => { const c = toChannel(it); if (c) pool.set(c.id, c); });
-
-          pageToken = searchData.nextPageToken;
-          if (!pageToken) break;
-        }
-        searchQuery = query;
-        searchMode = true;
-        searchPool = [...pool.values()];
-        filterAndShow(searchPool, false);
-      } catch (err) {
-        console.error(err);
-        channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    // ---------- キーワードなし：人気ジャンルの候補 ----------
-    function readCache() {
-      try {
-        const cached = JSON.parse(localStorage.getItem(TOP_CACHE_KEY) || 'null');
-        return cached || null;
-      } catch (e) { return null; }
-    }
-    function writeCache(items) {
-      try { localStorage.setItem(TOP_CACHE_KEY, JSON.stringify({ time: Date.now(), items })); } catch (e) { /* 無視 */ }
-    }
-
-    async function loadTopChannels() {
-      channelListEl.innerHTML = '<p>検索中…（初回は少し時間がかかります）</p>';
-      moreBtn.hidden = true;
-      try {
-        let all = null;
-        const cached = readCache();
-        if (cached && Date.now() - cached.time < 24 * 60 * 60 * 1000) all = cached.items;
-
-        if (!all) {
-          const idLists = await Promise.all(TOP_KEYWORDS.map(async q => {
-            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(q)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            return (data.items || []).map(it => it.id.channelId);
-          }));
-          const ids = [...new Set(idLists.flat())];
-
-          all = [];
-          for (let i = 0; i < ids.length; i += 50) {
-            const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${ids.slice(i, i + 50).join(',')}&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            (data.items || []).forEach(it => { const c = toChannel(it); if (c) all.push(c); });
-          }
-          writeCache(all);
-        }
-
-        updateExtendLabel(all.length);
-        searchMode = false;
-        filterAndShow(all, true);
-      } catch (err) {
-        console.error(err);
-        channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    // ---------- 候補を広げる ----------
-    const EXTEND_POOL = ['日常', '雑談', 'vlog', '趣味', '料理', 'ゲーム', '犬', '猫', '釣り', 'キャンプ',
-      '筋トレ', '勉強', '旅行', '散歩', '歌ってみた', '演奏', 'イラスト', '工作', 'DIY', 'カメラ',
-      '車', 'バイク', '自転車', '登山', '子育て', '育児', 'スポーツ', '野球', 'サッカー', 'ダンス',
-      'アニメ', 'マンガ', 'プログラミング', '投資', '美容', 'ファッション', '地域', 'お祭り', '神社', 'グルメ',
-      'ラーメン', 'カフェ', '音楽', 'ピアノ', 'ギター', '部活', '学校', '園', 'ニュース', 'お笑い'];
-    const EXTEND_PER_RUN = 10;
-    const EXTEND_IDX_KEY = 'jpExtendIdx';
-
-    function updateExtendLabel(n) {
-      extendBtn.textContent = `小さいチャンネルを探す（1回 約1,000クォータ／現在の候補 ${n.toLocaleString()}件）`;
-    }
-
-    async function extendTopChannels() {
-      const cost = EXTEND_PER_RUN * 100;
-      if (!confirm(`小さいチャンネルを探します。YouTube APIのクォータを約${cost.toLocaleString()}消費します（1日の上限は通常10,000）。実行しますか？`)) return;
-
-      extendBtn.disabled = true;
-      const originalLabel = extendBtn.textContent;
-      extendBtn.textContent = '探索中…';
-      let errMsg = '';
-      try {
-        let idx = 0;
-        try { idx = parseInt(localStorage.getItem(EXTEND_IDX_KEY), 10) || 0; } catch (e) { /* 無視 */ }
-        const keywords = Array.from({ length: EXTEND_PER_RUN }, (_, i) => EXTEND_POOL[(idx + i) % EXTEND_POOL.length]);
-        try { localStorage.setItem(EXTEND_IDX_KEY, String((idx + EXTEND_PER_RUN) % EXTEND_POOL.length)); } catch (e) { /* 無視 */ }
-
-        const ids = new Set();
-        try {
-          for (const q of keywords) {
-            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&q=${encodeURIComponent(q)}&regionCode=JP&relevanceLanguage=ja&order=date&maxResults=50&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            (data.items || []).forEach(it => ids.add(it.snippet.channelId));
-          }
-        } catch (e) { errMsg = e.message; }
-
-        const cached = readCache();
-        const known = new Map((cached ? cached.items : []).map(c => [c.id, c]));
-        const newIds = [...ids].filter(id => !known.has(id));
-
-        try {
-          for (let i = 0; i < newIds.length; i += 50) {
-            const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${newIds.slice(i, i + 50).join(',')}&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            (data.items || []).forEach(it => { const c = toChannel(it); if (c) known.set(c.id, c); });
-          }
-        } catch (e) { errMsg = errMsg || e.message; }
-        writeCache([...known.values()]);
-
-        await loadTopChannels();
-        if (errMsg) alert('途中でエラーが出ました（ここまでの分は追加済み）: ' + errMsg);
-      } catch (err) {
-        console.error(err);
-        extendBtn.textContent = originalLabel;
-        alert('エラー: ' + err.message);
-      } finally {
-        extendBtn.disabled = false;
-      }
-    }
-    extendBtn.addEventListener('click', extendTopChannels);
-
-    // ---------- 通信せずに再表示 ----------
-    function refilter() {
-      if (!validateRange()) return;
-      if (searchMode) {
-        filterAndShow(searchPool, false);
-      } else if (favOnlyChk.checked) {
-        filterAndShow([], false);
-      } else {
-        const cached = readCache();
-        if (cached) { updateExtendLabel(cached.items.length); filterAndShow(cached.items, true); }
-      }
-    }
-    [minCountSel, maxCountSel, sortSelect, inferredChk, favOnlyChk, nameOnlyChk].forEach(el => el.addEventListener('change', refilter));
-
-    // かんたん指定
-    document.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
-      minCountSel.value = btn.dataset.min;
-      maxCountSel.value = btn.dataset.max;
-      refilter();
-    }));
-
-    // ---------- 検索ボタン ----------
-    searchBtn.addEventListener('click', async () => {
-      if (!validateRange()) return;
-      const query = searchInput.value.trim();
-      if (!query) {
-        const c = readCache();
-        const fresh = c && Date.now() - c.time < 24 * 60 * 60 * 1000;
-        if (!fresh && !confirm('キーワード空欄の検索は、約1,200クォータを使います（1日の上限は10,000）。実行しますか？')) return;
-      }
-      favOnlyChk.checked = false;
-      searchBtn.disabled = true;
-      searchBtn.textContent = '検索中…';
-      try {
-        if (!query) await loadTopChannels();
-        else await searchChannels(query);
-      } finally {
-        searchBtn.disabled = false;
-        searchBtn.textContent = '検索';
-      }
-    });
-    searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') searchBtn.click(); });
-
-    // 初期表示
-    // 開いただけではAPIを使わない。保存済みの候補があればそれを表示し、なければ案内だけ出す。
-    document.addEventListener('DOMContentLoaded', () => {
-      renderQuota();
-      const cached = readCache();
-      if (cached && cached.items.length) {
-        updateExtendLabel(cached.items.length);
-        searchMode = false;
-        filterAndShow(cached.items, true);
-      } else {
-        channelListEl.innerHTML = '<p>上の「検索」を押すと始まります。<br>（キーワード空欄：約1,200クォータ／キーワードあり：約200クォータ）</p>';
-      }
-    });
-  </script>
-</body>
-</html>
+      if (!isNaN(min) && !isNaN(max) && min > max) {
+        formErrorEl.textContent = '最低登録者数は、最高登録者数以下にしてください';
+        formErrorEl.hidden = false;
+        minCountInput
