@@ -412,31 +412,18 @@
 
     <p id="formError" role="alert" hidden></p>
 
-    <div class="presets">
-      <span class="preset-label">かんたん指定：</span>
-      <button class="chip" data-min="0" data-max="1">〜1万人</button>
-      <button class="chip" data-min="1" data-max="10">1万〜10万人</button>
-      <button class="chip" data-min="10" data-max="100">10万〜100万人</button>
-      <button class="chip" data-min="100" data-max="">100万人〜</button>
-      <button id="resetRangeBtn" type="button" class="reset-btn">リセット</button>
-    </div>
+  <div class="presets">
+    <span class="preset-label">かんたん指定：</span>
+    <button type="button" class="chip" data-min="0" data-max="1">〜1万人</button>
+    <button type="button" class="chip" data-min="1" data-max="10">1万〜10万人</button>
+    <button type="button" class="chip" data-min="10" data-max="100">10万〜100万人</button>
+    <button type="button" class="chip" data-min="100" data-max="">100万人〜</button>
+    <button id="resetRangeBtn" type="button" class="reset-btn">リセット</button>
+  </div>
 
     <button id="searchBtn">検索</button>
   </div>
-
-  <div class="options">
-    <label>並び順
-      <select id="sortSelect">
-        <option value="subs" selected>登録者数が多い順</option>
-        <option value="subsAsc">登録者数が少ない順</option>
-        <option value="views">総再生回数が多い順</option>
-        <option value="avgViews">1本あたり再生数が多い順</option>
-        <option value="videos">動画本数が多い順</option>
-        <option value="newest">開設が新しい順</option>
-      </select>
-    </label>
-  </div>
-
+  
   <div id="channelList"></div>
 
   <div class="more-buttons">
@@ -493,11 +480,12 @@
     const searchInput = document.getElementById('searchInput');
     const minCountInput = document.getElementById('minCountInput');
     const maxCountInput = document.getElementById('maxCountInput');
+    const resetRangeBtn = document.getElementById('resetRangeBtn');
     const searchBtn = document.getElementById('searchBtn');
     const channelListEl = document.getElementById('channelList');
     const moreBtn = document.getElementById('moreBtn');
     const extendBtn = document.getElementById('extendBtn');
-    const sortSelect = document.getElementById('sortSelect');
+  
     const formErrorEl = document.getElementById('formError');
     const resetRangeBtn = document.getElementById('resetRangeBtn');
 
@@ -660,7 +648,7 @@
           (isNaN(min) || c.subscriberCount >= min) &&
           (isNaN(max) || c.subscriberCount <= max)
         )
-        .sort(SORTERS[sortSelect.value] || SORTERS.subs);
+        .sort(SORTERS.subs);
 
       shownCount = 100;
       renderTop(showExtend);
@@ -889,13 +877,14 @@
       refilter();
     });
 
-    sortSelect.addEventListener('change', refilter);
-
-    document.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
-      minCountInput.value = btn.dataset.min;
-      maxCountInput.value = btn.dataset.max;
-      refilter();
-    }));
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        minCountInput.value = btn.dataset.min ?? '';
+        maxCountInput.value = btn.dataset.max ?? '';
+        clearFormError();
+        refilter();
+      });
+    });
 
     resetRangeBtn.addEventListener('click', () => {
       minCountInput.value = '';
