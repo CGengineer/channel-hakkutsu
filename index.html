@@ -587,7 +587,17 @@
         maxCountInput.classList.add('invalid');
         return false;
       }
+    function validateRange() {
+      const { min, max } = getRange();
+    
       if (!isNaN(min) && !isNaN(max) && min > max) {
         formErrorEl.textContent = '最低登録者数は、最高登録者数以下にしてください';
         formErrorEl.hidden = false;
-        minCountInput
+        minCountInput.classList.add('invalid');
+        maxCountInput.classList.add('invalid');
+        return false;
+      }
+    
+      clearFormError();
+      return true;
+}
