@@ -428,14 +428,15 @@
 
   <div class="more-buttons">
     <button id="moreBtn" hidden>もっと見る（+100）</button>
-    <button id="extendBtn" hidden>小さいチャンネルを探す（1回 約1,000クォータ・押すたびに候補が増えます）</button>
+    <button id="extendBtn" hidden>ランダムな9ジャンルで探す</button>
+  </div>
   </div>
 
   <details class="notes">
     <summary>ご利用上の注意（結果が少ない・出てこないとき）</summary>
     <ul>
       <li><b>全チャンネルから探しているわけではありません。</b>YouTube には、チャンネルを全件取得する方法や、登録者数で検索する方法がありません。キーワード検索などで集めた「候補」の中から、絞り込みと並べ替えをしています。</li>
-      <li><b>候補に入らなかったチャンネルは表示されません。</b>特に登録者数の少ないチャンネルは数が非常に多く、候補から漏れやすくなっています。「小さいチャンネルを探す」を押すと、候補が増えます（1回あたり約1,000クォータ）。</li>
+      <li><b>候補に入らなかったチャンネルは表示されません。</b>特に登録者数の少ないチャンネルは数が非常に多く、候補から漏れやすくなっています。「ランダムな9ジャンルで探す」を押すと、候補が増えます（1回あたり約1,000クォータ）。</li>
       <li><b>登録者数の範囲は、集めた候補の中での絞り込みです。</b>範囲を変えても通信はせず、手元の候補から即座に絞り込みます。</li>
       <li>登録者数は YouTube が概算（上位3桁）で返す数値です。登録者数を非公開にしているチャンネルは「非公開」と表示し、登録者数順では最後になります。</li>
       <li>キーワードなしで出る一覧は、複数ジャンルのキーワードで集めた候補の中での順位で、日本全体の正式なランキングではありません。候補とお気に入りはこのブラウザに保存されます（候補は24時間）。</li>
@@ -487,7 +488,6 @@
     const extendBtn = document.getElementById('extendBtn');
   
     const formErrorEl = document.getElementById('formError');
-    const resetRangeBtn = document.getElementById('resetRangeBtn');
 
     let searchQuery = '';
     const norm = s => String(s).normalize('NFKC').toLowerCase();
@@ -582,9 +582,22 @@
       };
     }
 
-    const TOP_KEYWORDS = ['日本', 'ゲーム実況', '音楽', 'VTuber', 'アニメ', '料理',
-                          'ニュース', 'キッズ 子供', 'お笑い', 'スポーツ', 'ASMR', '旅行'];
+    // 空欄検索：この中からランダムに9ジャンルを選んで探す
+    const GENRE_POOL = ['日本', 'ゲーム実況', '音楽', 'VTuber', 'アニメ', '料理', 'ニュース', 'キッズ 子供', 'お笑い',
+      'スポーツ', 'ASMR', '旅行', '日常', '雑談', 'vlog', '趣味', '犬', '猫', '釣り', 'キャンプ', '筋トレ', '勉強',
+      '歌ってみた', '演奏', 'イラスト', '工作', 'DIY', 'カメラ', '車', 'バイク', '自転車', '登山', '子育て', '野球',
+      'サッカー', 'ダンス', 'マンガ', 'プログラミング', '投資', '美容', 'ファッション', 'グルメ', 'ラーメン', 'カフェ',
+      'ピアノ', 'ギター', '部活', '学校', '神社', 'お祭り'];
+    const GENRES_PER_RUN = 9;
+    const MAX_RUNS_PER_DAY = 10;
     const TOP_CACHE_KEY = 'jpTopChannelsV4';
+    const RUNS_KEY = 'jpGenreRunsV1';
+    function runsToday() {
+      try { const r = JSON.parse(localStorage.getItem(RUNS_KEY) || 'null'); return r && r.day === pacificDay() ? r.n : 0; } catch (e) { return 0; }
+    }
+    function addRun() {
+      try { localStorage.setItem(RUNS_KEY, JSON.stringify({ day: pacificDay(), n: runsToday() + 1 })); } catch (e) {}
+    }
 
     let topList = [];
     let searchMode = false;
@@ -621,9 +634,9 @@
       if (topList.length < 30) {
         hint = searchMode
           ? '<br>※ キーワード検索は最大50件の候補から絞り込んでいます。条件をゆるめるか、別のキーワードをお試しください。'
-          : '<br>※ 候補の中から絞り込んでいるため、少なめです。範囲をゆるめるか、下の「小さいチャンネルを探す」で候補を増やしてください。';
+          : '<br>※ 候補の中から絞り込んでいるため、少なめです。範囲をゆるめるか、下の「ランダムな9ジャンルで探す」で候補を増やしてください。';
       }
-      return `<div class="result-head"><p>${topList.length.toLocaleString()}件見つかりました（${SORT_LABELS[sortSelect.value] || ''}）${hint}</p>` +
+      return `<div class="result-head"><p>${topList.length.toLocaleString()}件見つかりました（${SORT_LABELS.subs}）${hint}</p>` +
              `<button class="csv-btn" id="csvBtn">CSVで保存</button></div>`;
     }
 
@@ -755,104 +768,58 @@
       try { localStorage.setItem(TOP_CACHE_KEY, JSON.stringify({ time: Date.now(), items })); } catch (e) {}
     }
 
-    async function loadTopChannels() {
-      channelListEl.innerHTML = '<p>検索中…（初回は少し時間がかかります）</p>';
+    function updateExtendLabel(n) {
+      const left = MAX_RUNS_PER_DAY - runsToday();
+      extendBtn.textContent = `ランダムな${GENRES_PER_RUN}ジャンルで探す（約${GENRES_PER_RUN * 100}クォータ／今日あと${left}回／候補 ${n.toLocaleString()}件）`;
+    }
+    function showFromCache() {
+      const c = readCache();
+      if (!c) return;
+      updateExtendLabel(c.items.length);
+      searchMode = false;
+      filterAndShow(c.items, true);
+    }
+
+    /** ランダムな9ジャンルで検索し、保存済みの候補に追加する（1日10回まで） */
+    async function genreSearch() {
+      if (runsToday() >= MAX_RUNS_PER_DAY) { alert(`今日は${MAX_RUNS_PER_DAY}回まで探索しました。日本時間の夕方にリセットされます。`); return; }
+      const cost = GENRES_PER_RUN * 100;
+      if (!confirm(`ランダムな${GENRES_PER_RUN}ジャンルで探します。クォータを約${cost.toLocaleString()}使います（今日あと${MAX_RUNS_PER_DAY - runsToday()}回）。実行しますか？`)) return;
+
+      searchBtn.disabled = true;
+      extendBtn.disabled = true;
+      channelListEl.innerHTML = '<p>検索中…</p>';
       moreBtn.hidden = true;
+      const genres = [...GENRE_POOL].sort(() => Math.random() - 0.5).slice(0, GENRES_PER_RUN);
       try {
-        let all = null;
+        const idLists = await Promise.all(genres.map(async q => {
+          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(q)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}`;
+          const data = await (await fetch(url)).json();
+          if (data.error) throw new Error(data.error.message);
+          return (data.items || []).map(it => it.id.channelId);
+        }));
+        addRun();
         const cached = readCache();
-        if (cached && Date.now() - cached.time < 24 * 60 * 60 * 1000) all = cached.items;
-
-        if (!all) {
-          const idLists = await Promise.all(TOP_KEYWORDS.map(async q => {
-            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(q)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            return (data.items || []).map(it => it.id.channelId);
-          }));
-          const ids = [...new Set(idLists.flat())];
-
-          all = [];
-          for (let i = 0; i < ids.length; i += 50) {
-            const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${ids.slice(i, i + 50).join(',')}&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            (data.items || []).forEach(it => { const c = toChannel(it); if (c) all.push(c); });
-          }
-          writeCache(all);
+        const known = new Map((cached ? cached.items : []).map(c => [c.id, c]));
+        const newIds = [...new Set(idLists.flat())].filter(id => !known.has(id));
+        for (let i = 0; i < newIds.length; i += 50) {
+          const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${newIds.slice(i, i + 50).join(',')}&key=${API_KEY}`;
+          const data = await (await fetch(url)).json();
+          if (data.error) throw new Error(data.error.message);
+          (data.items || []).forEach(it => { const c = toChannel(it); if (c) known.set(c.id, c); });
         }
-
-        updateExtendLabel(all.length);
-        searchMode = false;
-        filterAndShow(all, true);
+        writeCache([...known.values()]);
+        showFromCache();
+        alert(`今回のジャンル：${genres.join('、')}\n新しく ${newIds.length} 件の候補が見つかりました（国・日本語で絞る前の数）。`);
       } catch (err) {
         console.error(err);
         channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    const EXTEND_POOL = ['日常', '雑談', 'vlog', '趣味', '料理', 'ゲーム', '犬', '猫', '釣り', 'キャンプ',
-      '筋トレ', '勉強', '旅行', '散歩', '歌ってみた', '演奏', 'イラスト', '工作', 'DIY', 'カメラ',
-      '車', 'バイク', '自転車', '登山', '子育て', '育児', 'スポーツ', '野球', 'サッカー', 'ダンス',
-      'アニメ', 'マンガ', 'プログラミング', '投資', '美容', 'ファッション', '地域', 'お祭り', '神社', 'グルメ',
-      'ラーメン', 'カフェ', '音楽', 'ピアノ', 'ギター', '部活', '学校', '園', 'ニュース', 'お笑い'];
-    const EXTEND_PER_RUN = 10;
-    const EXTEND_IDX_KEY = 'jpExtendIdx';
-
-    function updateExtendLabel(n) {
-      extendBtn.textContent = `小さいチャンネルを探す（1回 約1,000クォータ／現在の候補 ${n.toLocaleString()}件）`;
-    }
-
-    async function extendTopChannels() {
-      const cost = EXTEND_PER_RUN * 100;
-      if (!confirm(`小さいチャンネルを探します。YouTube APIのクォータを約${cost.toLocaleString()}消費します（1日の上限は通常10,000）。実行しますか？`)) return;
-
-      extendBtn.disabled = true;
-      const originalLabel = extendBtn.textContent;
-      extendBtn.textContent = '探索中…';
-      let errMsg = '';
-      try {
-        let idx = 0;
-        try { idx = parseInt(localStorage.getItem(EXTEND_IDX_KEY), 10) || 0; } catch (e) {}
-        const keywords = Array.from({ length: EXTEND_PER_RUN }, (_, i) => EXTEND_POOL[(idx + i) % EXTEND_POOL.length]);
-        try { localStorage.setItem(EXTEND_IDX_KEY, String((idx + EXTEND_PER_RUN) % EXTEND_POOL.length)); } catch (e) {}
-
-        const ids = new Set();
-        try {
-          for (const q of keywords) {
-            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&q=${encodeURIComponent(q)}&regionCode=JP&relevanceLanguage=ja&order=date&maxResults=50&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            (data.items || []).forEach(it => ids.add(it.snippet.channelId));
-          }
-        } catch (e) { errMsg = e.message; }
-
-        const cached = readCache();
-        const known = new Map((cached ? cached.items : []).map(c => [c.id, c]));
-        const newIds = [...ids].filter(id => !known.has(id));
-
-        try {
-          for (let i = 0; i < newIds.length; i += 50) {
-            const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${newIds.slice(i, i + 50).join(',')}&key=${API_KEY}`;
-            const data = await (await fetch(url)).json();
-            if (data.error) throw new Error(data.error.message);
-            (data.items || []).forEach(it => { const c = toChannel(it); if (c) known.set(c.id, c); });
-          }
-        } catch (e) { errMsg = errMsg || e.message; }
-
-        writeCache([...known.values()]);
-
-        await loadTopChannels();
-        if (errMsg) alert('途中でエラーが出ました（ここまでの分は追加済み）: ' + errMsg);
-      } catch (err) {
-        console.error(err);
-        extendBtn.textContent = originalLabel;
-        alert('エラー: ' + err.message);
       } finally {
+        searchBtn.disabled = false;
         extendBtn.disabled = false;
       }
     }
-    extendBtn.addEventListener('click', extendTopChannels);
+    extendBtn.addEventListener('click', genreSearch);
 
     function refilter() {
       if (!validateRange()) return;
@@ -867,15 +834,10 @@
       }
     }
 
-    minCountInput.addEventListener('input', () => {
-      autofillRange('min');
-      refilter();
-    });
-
-    maxCountInput.addEventListener('input', () => {
-      autofillRange('max');
-      refilter();
-    });
+    minCountInput.addEventListener('input', refilter);
+    maxCountInput.addEventListener('input', refilter);
+    minCountInput.addEventListener('change', () => { autofillRange('min'); refilter(); });
+    maxCountInput.addEventListener('change', () => { autofillRange('max'); refilter(); });
 
     document.querySelectorAll('.chip').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -896,20 +858,11 @@
     searchBtn.addEventListener('click', async () => {
       if (!validateRange()) return;
       const query = searchInput.value.trim();
-      if (!query) {
-        const c = readCache();
-        const fresh = c && Date.now() - c.time < 24 * 60 * 60 * 1000;
-        if (!fresh && !confirm('キーワード空欄の検索は、約1,200クォータを使います（1日の上限は10,000）。実行しますか？')) return;
-      }
+      if (!query) { await genreSearch(); return; }
       searchBtn.disabled = true;
       searchBtn.textContent = '検索中…';
-      try {
-        if (!query) await loadTopChannels();
-        else await searchChannels(query);
-      } finally {
-        searchBtn.disabled = false;
-        searchBtn.textContent = '検索';
-      }
+      try { await searchChannels(query); }
+      finally { searchBtn.disabled = false; searchBtn.textContent = '検索'; }
     });
 
     searchInput.addEventListener('keydown', e => {
@@ -924,6 +877,9 @@
         searchMode = false;
         filterAndShow(cached.items, true);
       } else {
-        channelListEl.innerHTML = '<p>上の「検索」を押すと始まります。<br>（キーワード空欄：約1,200クォータ／キーワードあり：約200クォータ）</p>';
+        channelListEl.innerHTML = '<p>上の「検索」を押すと始まります。<br>（キーワード空欄：ランダムな9ジャンルで約900クォータ・1日10回まで／キーワードあり：約200クォータ）</p>';
       }
     });
+  </script>
+</body>
+</html>
