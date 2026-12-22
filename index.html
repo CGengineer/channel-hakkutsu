@@ -66,12 +66,15 @@
     .channel-info a { font-size:1rem; }
     .more-buttons button { width:100%; }
   }
+  #topBtn { position:fixed; right:24px; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); width:48px; height:48px; padding:0; border-radius:50%; background:#ff9800; color:#121212; font-size:1.5rem; font-weight:bold; box-shadow:0 2px 8px rgba(0,0,0,.6); z-index:11; }
+  #topBtn:hover { background:#ffb74d; }
+  #topBtn[hidden] { display:none; }
 </style>
 </head>
 <body>
 
 <h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#ff9800'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
-<p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを、登録者数の範囲で探索</p>
+<p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを登録者数の範囲で探索</p>
 
 <div class="search-box">
   <input id="searchInput" type="text" placeholder="チャンネル名で検索（空欄なら人気ジャンルから探します）">
@@ -103,6 +106,7 @@
   <button id="extendBtn" hidden>もっと探す</button>
 </div>
 
+<button id="topBtn" type="button" aria-label="上に戻る" title="上に戻る" hidden>↑</button>
 <div id="scrollTrack" aria-hidden="true" hidden><div id="scrollThumb"></div></div>
 
 <script>
@@ -435,6 +439,11 @@
     new ResizeObserver(update).observe(document.body);
     update();
   })();
+
+  // 上に戻るボタン
+  const topBtn = $('topBtn');
+  window.addEventListener('scroll', () => { topBtn.hidden = window.scrollY < 600; }, { passive: true });
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   const firstCache = readCache();
   if (firstCache && firstCache.items.length) {
