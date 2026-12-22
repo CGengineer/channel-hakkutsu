@@ -141,6 +141,15 @@
     clearFormError();
     return true;
   }
+  const hasLimit = () => { const { min, max } = getRange(); return !isNaN(min) || !isNaN(max); };
+  function requireLimit() {
+    if (hasLimit()) return true;
+    formErrorEl.textContent = '登録者数の下限か上限の、どちらかを入力してください';
+    formErrorEl.hidden = false;
+    minCountInput.classList.add('invalid');
+    maxCountInput.classList.add('invalid');
+    return false;
+  }
   function escapeHtml(str) {
     return String(str).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   }
@@ -213,6 +222,12 @@
   }
 
   function filterAndShow(pool, showExtend) {
+    if (!hasLimit()) {
+      channelListEl.innerHTML = '<p>登録者数の下限か上限の、どちらかを入力してください。</p>';
+      moreBtn.hidden = true;
+      extendBtn.hidden = true;
+      return;
+    }
     const { min, max } = getRange();
     const words = searchMode ? norm(searchQuery).split(/\s+/).filter(Boolean) : [];
     topList = pool
@@ -313,6 +328,7 @@
 
   /** ランダムな9ジャンルで検索し、保存済みの候補に追加する（1日10回まで） */
   async function genreSearch() {
+    if (!validateRange() || !requireLimit()) return;
     if (runsToday() >= MAX_RUNS_PER_DAY) { alert(`今日はあと0回です。明日また探せます。`); return; }
     searchBtn.disabled = true;
     extendBtn.disabled = true;
@@ -378,7 +394,7 @@
   });
 
   searchBtn.addEventListener('click', async () => {
-    if (!validateRange()) return;
+    if (!validateRange() || !requireLimit()) return;
     const query = searchInput.value.trim();
     if (!query) { await genreSearch(); return; }
     searchBtn.disabled = true;
