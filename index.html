@@ -386,31 +386,50 @@
     if (e.key === 'Enter') searchBtn.click();
   });
 
-  // 大きいスクロールバー
+  // スクロールバー
   (() => {
     const track = $('scrollTrack'), thumb = $('scrollThumb'), root = document.documentElement;
-    let grab = null; // つまみ内のつかんだ位置
+    let drag = null;  // ドラッグ開始時の寸法を固定して持つ
+    let frame = 0;
     const maxScroll = () => root.scrollHeight - root.clientHeight;
     function update() {
+      if (drag) return;  // ドラッグ中は計算し直さない（がくつき防止）
       track.hidden = maxScroll() <= 0;
       if (track.hidden) return;
       const h = Math.max(64, track.clientHeight * root.clientHeight / root.scrollHeight);
       thumb.style.height = h + 'px';
-      thumb.style.top = (track.clientHeight - h) * Math.min(1, window.scrollY / maxScroll()) + 'px';
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll()));
+      thumb.style.transform = `translateY(${(track.clientHeight - h) * ratio}px)`;
     }
-    function drag(e) {
-      const room = track.clientHeight - thumb.offsetHeight;
-      const y = e.clientY - track.getBoundingClientRect().top - grab;
-      window.scrollTo(0, maxScroll() * Math.max(0, Math.min(1, y / room)));
+    function move(e) {
+      const y = Math.max(0, Math.min(drag.room, e.clientY - drag.top - drag.offset));
+      thumb.style.transform = `translateY(${y}px)`;  // つまみは指にそのまま追従
+      drag.target = drag.max * y / drag.room;
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (drag) window.scrollTo(0, drag.target);
+      });
     }
     track.addEventListener('pointerdown', e => {
       e.preventDefault();
-      grab = e.target === thumb ? e.clientY - thumb.getBoundingClientRect().top : thumb.offsetHeight / 2;
+      const t = thumb.getBoundingClientRect();
+      const onThumb = e.clientY >= t.top && e.clientY <= t.bottom;
+      drag = {
+        top: track.getBoundingClientRect().top,
+        offset: onThumb ? e.clientY - t.top : t.height / 2,
+        room: Math.max(1, track.clientHeight - t.height),
+        max: maxScroll(),
+        target: window.scrollY
+      };
       track.setPointerCapture(e.pointerId);
-      drag(e);
+      move(e);
     });
-    track.addEventListener('pointermove', e => { if (grab !== null) drag(e); });
-    track.addEventListener('lostpointercapture', () => { grab = null; });
+    track.addEventListener('pointermove', e => { if (drag) move(e); });
+    track.addEventListener('lostpointercapture', () => {
+      if (drag) window.scrollTo(0, drag.target);
+      drag = null;
+      update();
+    });
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     new ResizeObserver(update).observe(document.body);
