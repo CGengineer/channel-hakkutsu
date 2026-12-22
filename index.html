@@ -1,836 +1,427 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>チャンネル発掘｜日本のYouTubeチャンネル</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff9800'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23121212' stroke-width='6'/%3E%3Cpath d='M38 38 L52 52' stroke='%23121212' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M24 21 L24 35 L36 28 Z' fill='%23121212'/%3E%3C/svg%3E">
-  <style>
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-                   "Helvetica Neue", Arial, sans-serif;
-      background: #121212;
-      color: #e0e0e0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      min-height: 100vh;
-      padding: 20px;
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チャンネル発掘｜日本のYouTubeチャンネル</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff9800'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23121212' stroke-width='6'/%3E%3Cpath d='M38 38 L52 52' stroke='%23121212' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M24 21 L24 35 L36 28 Z' fill='%23121212'/%3E%3C/svg%3E">
+<style>
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:#121212; color:#e0e0e0; display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:20px 44px 20px 20px; box-sizing:border-box; }
+  h1 { color:#ff9800; margin-bottom:1rem; text-align:center; }
+  button { padding:.8rem 1.5rem; font-size:1rem; border:none; border-radius:4px; background:#333; color:#fff; cursor:pointer; transition:background .3s; }
+  button:hover { background:#444; }
+  button:disabled { opacity:.6; cursor:default; }
+  .search-box { margin-bottom:12px; display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; max-width:800px; }
+  .search-box input[type="text"] { width:100%; padding:.7rem .8rem; font-size:1rem; background:#222; color:#eee; border:1px solid #555; border-radius:8px; box-sizing:border-box; }
+  .range-wrap { width:100%; max-width:420px; display:flex; flex-direction:column; gap:6px; }
+  .range-label { color:#ffb74d; font-size:.9rem; }
+  .range-group { display:flex; gap:10px; width:100%; }
+  .range-group input { flex:1; min-width:0; background:#2a1f10; color:#eee; border:1px solid #ff9800; border-radius:8px; padding:.7rem .8rem; font-size:1rem; box-sizing:border-box; }
+  .range-group input:focus { outline:none; box-shadow:0 0 0 2px rgba(255,152,0,.45); }
+  .range-group input.invalid { border-color:#ff5252; box-shadow:0 0 0 2px rgba(255,82,82,.4); }
+  #formError { width:100%; max-width:420px; margin:0; color:#ff8a80; font-size:.9rem; }
+  .presets { width:100%; max-width:800px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px; font-size:.85rem; color:#888; }
+  .chip { padding:.45rem .9rem; font-size:.85rem; border-radius:999px; background:#1e1e1e; border:1px solid #444; color:#ddd; }
+  .chip:hover { background:#2a2a2a; border-color:#ff9800; }
+  .reset-btn { padding:.45rem .9rem; font-size:.85rem; border-radius:999px; background:#2a2a2a; border:1px solid #666; color:#eee; }
+  .reset-btn:hover { background:#333; border-color:#aaa; }
+  #searchBtn { width:100%; max-width:420px; background:#ff9800; color:#121212; font-weight:bold; padding:.9rem 1rem; border-radius:8px; }
+  #searchBtn:hover { background:#ffb74d; }
+  #channelList { width:100%; max-width:800px; display:grid; grid-template-columns:1fr; gap:12px; margin-top:10px; }
+  #channelList > p { text-align:center; margin:4px 0; }
+  .result-head p { margin:0; text-align:left; }
+  .channel-card { background:#1e1e1e; border-radius:8px; padding:10px; display:flex; gap:10px; align-items:center; }
+  .channel-card img { width:56px; height:56px; object-fit:cover; border-radius:50%; flex-shrink:0; background:#333; }
+  .channel-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .channel-info a { color:#ff9800; font-weight:bold; text-decoration:none; font-size:1.1rem; overflow-wrap:anywhere; }
+  .channel-info a:hover { text-decoration:underline; }
+  .rank { width:2.2em; text-align:right; color:#888; font-weight:bold; flex-shrink:0; }
+  .subscriber-count { font-size:1.05rem; font-weight:bold; color:#ffd180; }
+  .meta { font-size:.8rem; color:#888; }
+  .desc { font-size:.8rem; color:#777; overflow-wrap:anywhere; }
+  .fav { background:none; padding:.3rem .5rem; font-size:1.5rem; line-height:1; color:#555; flex-shrink:0; }
+  .fav:hover { background:none; color:#ffcc80; }
+  .fav.on { color:#ffc107; }
+  .more-buttons { display:flex; flex-direction:column; align-items:center; gap:12px; margin:20px 0; width:100%; max-width:800px; }
 
-    h1 {
-      color: #ff9800;
-      margin-bottom: 1rem;
-      text-align: center;
-    }
+  /* 大きいスクロールバー（PC・スマホ共通） */
+  html { scrollbar-width:none; }
+  html::-webkit-scrollbar { display:none; }
+  #scrollTrack { position:fixed; top:0; right:0; bottom:0; width:32px; background:#1e1e1e; border-left:1px solid #333; touch-action:none; cursor:pointer; z-index:10; }
+  #scrollThumb { position:absolute; top:0; left:4px; right:4px; background:#ff9800; border-radius:12px; }
 
-    button {
-      padding: 0.8rem 1.5rem;
-      font-size: 1rem;
-      border: none;
-      border-radius: 4px;
-      background: #333;
-      color: #fff;
-      cursor: pointer;
-      transition: background 0.3s;
-    }
-
-    button:hover { background: #444; }
-    button:disabled { opacity: 0.6; cursor: default; }
-
-    .search-box {
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      max-width: 800px;
-    }
-
-    .search-box input[type="text"] {
-      width: 100%;
-      padding: 0.7rem 0.8rem;
-      font-size: 1rem;
-      background: #222;
-      color: #eee;
-      border: 1px solid #555;
-      border-radius: 8px;
-      box-sizing: border-box;
-    }
-
-    .range-wrap {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .range-label {
-      color: #ffb74d;
-      font-size: 0.9rem;
-    }
-
-    .range-group {
-      display: flex;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .range-group input {
-      flex: 1;
-      min-width: 0;
-      background: #2a1f10;
-      color: #eee;
-      border: 1px solid #ff9800;
-      border-radius: 8px;
-      padding: 0.7rem 0.8rem;
-      font-size: 1rem;
-      box-sizing: border-box;
-    }
-
-    .range-group input:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(255,152,0,.45);
-    }
-
-    .range-group input.invalid {
-      border-color: #ff5252;
-      box-shadow: 0 0 0 2px rgba(255,82,82,.4);
-    }
-
-    #formError {
-      width: 100%;
-      max-width: 420px;
-      margin: 0;
-      color: #ff8a80;
-      font-size: 0.9rem;
-    }
-
-    .presets {
-      width: 100%;
-      max-width: 800px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-      font-size: 0.85rem;
-      color: #888;
-    }
-
-    .preset-label {
-      color: #888;
-    }
-
-    .chip {
-      padding: 0.45rem 0.9rem;
-      font-size: 0.85rem;
-      border-radius: 999px;
-      background: #1e1e1e;
-      border: 1px solid #444;
-      color: #ddd;
-    }
-
-    .chip:hover {
-      background: #2a2a2a;
-      border-color: #ff9800;
-    }
-
-    .reset-btn {
-      padding: 0.45rem 0.9rem;
-      font-size: 0.85rem;
-      border-radius: 999px;
-      background: #2a2a2a;
-      border: 1px solid #666;
-      color: #eee;
-    }
-
-    .reset-btn:hover {
-      background: #333;
-      border-color: #aaa;
-    }
-
-    #searchBtn {
-      width: 100%;
-      max-width: 420px;
-      background: #ff9800;
-      color: #121212;
-      font-weight: bold;
-      padding: 0.9rem 1rem;
-      border-radius: 8px;
-    }
-
-    #searchBtn:hover { background: #ffb74d; }
-
-    .options {
-      width: 100%;
-      max-width: 800px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 20px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-      color: #aaa;
-    }
-
-    .options label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    select {
-      background: #222;
-      color: #eee;
-      border: 1px solid #555;
-      border-radius: 4px;
-      padding: 0.5rem;
-      font-size: 0.95rem;
-    }
-
-    #channelList {
-      width: 100%;
-      max-width: 800px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    #channelList > p {
-      grid-column: 1 / -1;
-      text-align: center;
-      margin: 4px 0;
-    }
-
-    .result-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .result-head p {
-      margin: 0;
-      text-align: left !important;
-    }
-
-    .csv-btn {
-      padding: 0.4rem 0.9rem;
-      font-size: 0.85rem;
-    }
-
-    .channel-card {
-      background: #1e1e1e;
-      border-radius: 8px;
-      padding: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .channel-card img {
-      width: 56px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 50%;
-      flex-shrink: 0;
-      background: #333;
-    }
-
-    .channel-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .channel-info a {
-      color: #ff9800;
-      font-weight: bold;
-      text-decoration: none;
-      font-size: 1.1rem;
-      overflow-wrap: anywhere;
-    }
-
-    .channel-info a:hover { text-decoration: underline; }
-
-    .rank {
-      width: 2.2em;
-      text-align: right;
-      color: #888;
-      font-weight: bold;
-      flex-shrink: 0;
-    }
-
-    .subscriber-count {
-      font-size: 1.05rem;
-      font-weight: bold;
-      color: #ffd180;
-    }
-
-    .meta {
-      font-size: 0.8rem;
-      color: #888;
-    }
-
-    .desc {
-      font-size: 0.8rem;
-      color: #777;
-      overflow-wrap: anywhere;
-    }
-
-    .fav {
-      background: none;
-      padding: 0.3rem 0.5rem;
-      font-size: 1.5rem;
-      line-height: 1;
-      color: #555;
-      flex-shrink: 0;
-    }
-
-    .fav:hover {
-      background: none;
-      color: #ffcc80;
-    }
-
-    .fav.on { color: #ffc107; }
-
-    .more-buttons {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin: 20px 0;
-      width: 100%;
-      max-width: 800px;
-    }
-
-    .notes {
-      width: 100%;
-      max-width: 800px;
-      box-sizing: border-box;
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      color: #aaa;
-      margin: 10px 0 30px;
-    }
-
-    .notes summary {
-      cursor: pointer;
-      color: #ccc;
-    }
-
-    .notes li { margin: 4px 0; }
-
-    @media (max-width: 600px) {
-      body { padding: 12px; }
-      h1 { font-size: 1.5rem; }
-
-      .range-wrap,
-      #formError,
-      #searchBtn {
-        max-width: 100%;
-      }
-
-      .range-group {
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .range-group input {
-        width: 100%;
-        font-size: 1rem;
-        padding: 0.85rem 0.9rem;
-      }
-
-      .presets {
-        align-items: flex-start;
-      }
-
-      .preset-label {
-        width: 100%;
-      }
-
-      .chip,
-      .reset-btn {
-        min-height: 44px;
-      }
-
-      .search-box button {
-        flex: none;
-      }
-
-      .options {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-
-      .options select {
-        width: 100%;
-        font-size: 1rem;
-        padding: 0.5rem;
-      }
-
-      #channelList { gap: 10px; }
-      .channel-card { padding: 10px 8px; gap: 8px; }
-      .channel-card img { width: 48px; height: 48px; }
-      .rank { width: 1.6em; font-size: 0.9rem; }
-      .channel-info a { font-size: 1rem; }
-      .more-buttons button { width: 100%; }
-    }
-  </style>
+  @media (max-width:600px) {
+    body { padding:12px 40px 12px 12px; }
+    h1 { font-size:1.5rem; }
+    .range-wrap, #formError, #searchBtn { max-width:100%; }
+    .range-group { flex-direction:column; gap:8px; }
+    .range-group input { width:100%; padding:.85rem .9rem; }
+    .preset-label { width:100%; }
+    .chip, .reset-btn { min-height:44px; }
+    #channelList { gap:10px; }
+    .channel-card { padding:10px 8px; gap:8px; }
+    .channel-card img { width:48px; height:48px; }
+    .rank { width:1.6em; font-size:.9rem; }
+    .channel-info a { font-size:1rem; }
+    .more-buttons button { width:100%; }
+  }
+</style>
 </head>
 <body>
 
-  <h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#ff9800'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
-  <p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを、登録者数の範囲で探索</p>
+<h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#ff9800'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
+<p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを、登録者数の範囲で探索</p>
 
-  <div class="search-box">
-    <input id="searchInput" type="text" placeholder="チャンネル名で検索（空欄なら人気ジャンルから探します）">
-
-    <div class="range-wrap">
-      <div class="range-label">登録者数（万人）</div>
-      <div class="range-group">
-        <input id="minCountInput" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="下限">
-        <input id="maxCountInput" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="上限">
-      </div>
+<div class="search-box">
+  <input id="searchInput" type="text" placeholder="チャンネル名で検索（空欄なら人気ジャンルから探します）">
+  <div class="range-wrap">
+    <div class="range-label">登録者数（人）</div>
+    <div class="range-group">
+      <input id="minCountInput" type="number" inputmode="numeric" min="0" step="1" placeholder="下限（例：500）">
+      <input id="maxCountInput" type="number" inputmode="numeric" min="0" step="1" placeholder="上限（例：3000）">
     </div>
-
-    <p id="formError" role="alert" hidden></p>
-
+  </div>
+  <p id="formError" role="alert" hidden></p>
   <div class="presets">
     <span class="preset-label">かんたん指定：</span>
-    <button type="button" class="chip" data-min="0" data-max="1">〜1万人</button>
-    <button type="button" class="chip" data-min="1" data-max="10">1万〜10万人</button>
-    <button type="button" class="chip" data-min="10" data-max="100">10万〜100万人</button>
-    <button type="button" class="chip" data-min="100" data-max="1000">100万〜1000万人</button>
+    <button type="button" class="chip" data-min="1" data-max="100">1〜100人</button>
+    <button type="button" class="chip" data-min="100" data-max="1000">100〜1000人</button>
+    <button type="button" class="chip" data-min="1000" data-max="10000">1000〜1万人</button>
+    <button type="button" class="chip" data-min="10000" data-max="100000">1万〜10万人</button>
+    <button type="button" class="chip" data-min="100000" data-max="1000000">10万〜100万人</button>
+    <button type="button" class="chip" data-min="1000000" data-max="10000000">100万〜1000万人</button>
     <button id="resetRangeBtn" type="button" class="reset-btn">リセット</button>
   </div>
+  <button id="searchBtn">検索</button>
+</div>
 
-    <button id="searchBtn">検索</button>
-  </div>
-  
-  <div id="channelList"></div>
+<div id="channelList"></div>
 
-  <div class="more-buttons">
-    <button id="moreBtn" hidden>もっと見る（+100）</button>
-    <button id="extendBtn" hidden>もっと探す</button>
-  </div>
-  </div>
+<div class="more-buttons">
+  <button id="moreBtn" hidden>もっと見る（+100）</button>
+  <button id="extendBtn" hidden>もっと探す</button>
+</div>
 
+<div id="scrollTrack" aria-hidden="true" hidden><div id="scrollThumb"></div></div>
 
+<script>
+  const API_KEY = 'AIzaSyA21PXUPhrKXLc-O-ctxgKmNcFlvnIDTdw';
+  const pacificDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const $ = id => document.getElementById(id);
+  const searchInput = $('searchInput'), minCountInput = $('minCountInput'), maxCountInput = $('maxCountInput');
+  const resetRangeBtn = $('resetRangeBtn'), searchBtn = $('searchBtn'), channelListEl = $('channelList');
+  const moreBtn = $('moreBtn'), extendBtn = $('extendBtn'), formErrorEl = $('formError');
 
-  <script>
-    const API_KEY = 'AIzaSyA21PXUPhrKXLc-O-ctxgKmNcFlvnIDTdw';
+  let searchQuery = '';
+  const norm = s => String(s).normalize('NFKC').toLowerCase();
 
-    const pacificDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
-
-    const searchInput = document.getElementById('searchInput');
-    const minCountInput = document.getElementById('minCountInput');
-    const maxCountInput = document.getElementById('maxCountInput');
-    const resetRangeBtn = document.getElementById('resetRangeBtn');
-    const searchBtn = document.getElementById('searchBtn');
-    const channelListEl = document.getElementById('channelList');
-    const moreBtn = document.getElementById('moreBtn');
-    const extendBtn = document.getElementById('extendBtn');
-  
-    const formErrorEl = document.getElementById('formError');
-
-    let searchQuery = '';
-    const norm = s => String(s).normalize('NFKC').toLowerCase();
-
-    function toSubscribersFromMan(value) {
-      const n = parseInt(value, 10);
-      return isNaN(n) ? NaN : n * 10000;
+  function getRange() {
+    return { min: parseInt(minCountInput.value, 10), max: parseInt(maxCountInput.value, 10) };
+  }
+  function clearFormError() {
+    formErrorEl.hidden = true;
+    formErrorEl.textContent = '';
+    minCountInput.classList.remove('invalid');
+    maxCountInput.classList.remove('invalid');
+  }
+  function validateRange() {
+    const { min, max } = getRange();
+    if (!isNaN(min) && !isNaN(max) && min > max) {
+      formErrorEl.textContent = '最低登録者数は、最高登録者数以下にしてください';
+      formErrorEl.hidden = false;
+      minCountInput.classList.add('invalid');
+      maxCountInput.classList.add('invalid');
+      return false;
     }
+    clearFormError();
+    return true;
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>\"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
 
-    function getRange() {
-      const min = toSubscribersFromMan(minCountInput.value);
-      const max = toSubscribersFromMan(maxCountInput.value);
-      return { min, max };
-    }
+  const FAV_KEY = 'jpFavChannelsV1';
+  function loadFavs() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  let favs = loadFavs();
+  function saveFavs() {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {}
+  }
 
-    function clearFormError() {
-      formErrorEl.hidden = true;
-      formErrorEl.textContent = '';
-      minCountInput.classList.remove('invalid');
-      maxCountInput.classList.remove('invalid');
-    }
-
-    function validateRange() {
-      const { min, max } = getRange();
-
-      if (!isNaN(min) && !isNaN(max) && min > max) {
-        formErrorEl.textContent = '最低登録者数は、最高登録者数以下にしてください';
-        formErrorEl.hidden = false;
-        minCountInput.classList.add('invalid');
-        maxCountInput.classList.add('invalid');
-        return false;
-      }
-
-      clearFormError();
-      return true;
-    }
-
-    function autofillRange(source) {
-      const minRaw = minCountInput.value.trim();
-      const maxRaw = maxCountInput.value.trim();
-
-      if (source === 'min') {
-        if (minRaw !== '' && maxRaw === '') {
-          const minVal = parseInt(minRaw, 10);
-          if (!isNaN(minVal)) {
-            maxCountInput.value = String(minVal + 1);
-          }
-        }
-      }
-
-      if (source === 'max') {
-        if (maxRaw !== '' && minRaw === '') {
-          const maxVal = parseInt(maxRaw, 10);
-          if (!isNaN(maxVal)) {
-            minCountInput.value = String(Math.max(0, maxVal - 1));
-          }
-        }
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>\"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-    }
-
-    const FAV_KEY = 'jpFavChannelsV1';
-    function loadFavs() {
-      try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { return {}; }
-    }
-    let favs = loadFavs();
-    function saveFavs() {
-      try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {}
-    }
-
-    const JP_CHARS = /[\u3040-\u30ff\u4e00-\u9fff]/;
-
-    function toChannel(it) {
-      const country = it.snippet.country || '';
-      const title = it.snippet.title;
-      if (country !== 'JP' && !(country === '' && JP_CHARS.test(title))) return null;
-      return {
-        id: it.id,
-        title,
-        desc: (it.snippet.description || '').replace(/\s+/g, ' ').trim().slice(0, 90),
-        thumbnail: it.snippet.thumbnails?.default?.url || '',
-        subscriberCount: parseInt(it.statistics?.subscriberCount, 10) || 0,
-        hiddenSubs: it.statistics?.hiddenSubscriberCount === true,
-        viewCount: parseInt(it.statistics?.viewCount, 10) || 0,
-        videoCount: parseInt(it.statistics?.videoCount, 10) || 0,
-        publishedAt: it.snippet.publishedAt || ''
-      };
-    }
-
-    // 空欄検索：この中からランダムに9ジャンルを選んで探す
-    const GENRE_POOL = ['日本', 'ゲーム実況', '音楽', 'VTuber', 'アニメ', '料理', 'ニュース', 'キッズ 子供', 'お笑い',
-      'スポーツ', 'ASMR', '旅行', '日常', '雑談', 'vlog', '趣味', '犬', '猫', '釣り', 'キャンプ', '筋トレ', '勉強',
-      '歌ってみた', '演奏', 'イラスト', '工作', 'DIY', 'カメラ', '車', 'バイク', '自転車', '登山', '子育て', '野球',
-      'サッカー', 'ダンス', 'マンガ', 'プログラミング', '投資', '美容', 'ファッション', 'グルメ', 'ラーメン', 'カフェ',
-      'ピアノ', 'ギター', '部活', '学校', '神社', 'お祭り'];
-    const GENRES_PER_RUN = 9;
-    const MAX_RUNS_PER_DAY = 10;
-    const TOP_CACHE_KEY = 'jpTopChannelsV4';
-    const RUNS_KEY = 'jpGenreRunsV1';
-    function runsToday() {
-      try { const r = JSON.parse(localStorage.getItem(RUNS_KEY) || 'null'); return r && r.day === pacificDay() ? r.n : 0; } catch (e) { return 0; }
-    }
-    function addRun() {
-      try { localStorage.setItem(RUNS_KEY, JSON.stringify({ day: pacificDay(), n: runsToday() + 1 })); } catch (e) {}
-    }
-
-    let topList = [];
-    let searchMode = false;
-    let searchPool = [];
-    let shownCount = 100;
-
-    const avg = c => c.videoCount ? c.viewCount / c.videoCount : 0;
-    const SORTERS = {
-      subs:     (a, b) => b.subscriberCount - a.subscriberCount,
-      views:    (a, b) => b.viewCount - a.viewCount,
-      avgViews: (a, b) => avg(b) - avg(a),
-      videos:   (a, b) => b.videoCount - a.videoCount,
-      newest:   (a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''),
-      subsAsc:  (a, b) => (a.hiddenSubs - b.hiddenSubs) || (a.subscriberCount - b.subscriberCount)
+  const JP_CHARS = /[\u3040-\u30ff\u4e00-\u9fff]/;
+  function toChannel(it) {
+    const country = it.snippet.country || '';
+    const title = it.snippet.title;
+    if (country !== 'JP' && !(country === '' && JP_CHARS.test(title))) return null;
+    return {
+      id: it.id,
+      title,
+      desc: (it.snippet.description || '').replace(/\s+/g, ' ').trim().slice(0, 90),
+      thumbnail: it.snippet.thumbnails?.default?.url || '',
+      subscriberCount: parseInt(it.statistics?.subscriberCount, 10) || 0,
+      hiddenSubs: it.statistics?.hiddenSubscriberCount === true,
+      viewCount: parseInt(it.statistics?.viewCount, 10) || 0,
+      videoCount: parseInt(it.statistics?.videoCount, 10) || 0,
+      publishedAt: it.snippet.publishedAt || ''
     };
-    const SORT_LABELS = {
-      subs: '登録者数が多い順',
-      views: '総再生回数が多い順',
-      avgViews: '1本あたり再生数が多い順',
-      videos: '動画本数が多い順',
-      newest: '開設が新しい順',
-      subsAsc: '登録者数が少ない順'
-    };
+  }
 
-    function fmtSubs(c) {
-      if (c.hiddenSubs) return '非公開';
-      const n = c.subscriberCount;
-      if (n >= 10000) return (n / 10000).toFixed(n >= 1000000 ? 0 : 1).replace(/\.0$/, '') + '万人';
-      return n.toLocaleString('ja-JP') + '人';
+  // 空欄検索：この中からランダムに9ジャンルを選んで探す
+  const GENRE_POOL = ['日本', 'ゲーム実況', '音楽', 'VTuber', 'アニメ', '料理', 'ニュース', 'キッズ 子供', 'お笑い',
+    'スポーツ', 'ASMR', '旅行', '日常', '雑談', 'vlog', '趣味', '犬', '猫', '釣り', 'キャンプ', '筋トレ', '勉強',
+    '歌ってみた', '演奏', 'イラスト', '工作', 'DIY', 'カメラ', '車', 'バイク', '自転車', '登山', '子育て', '野球',
+    'サッカー', 'ダンス', 'マンガ', 'プログラミング', '投資', '美容', 'ファッション', 'グルメ', 'ラーメン', 'カフェ',
+    'ピアノ', 'ギター', '部活', '学校', '神社', 'お祭り'];
+  const GENRES_PER_RUN = 9;
+  const MAX_RUNS_PER_DAY = 10;
+  const TOP_CACHE_KEY = 'jpTopChannelsV4';
+  const RUNS_KEY = 'jpGenreRunsV1';
+  function runsToday() {
+    try { const r = JSON.parse(localStorage.getItem(RUNS_KEY) || 'null'); return r && r.day === pacificDay() ? r.n : 0; } catch (e) { return 0; }
+  }
+  function addRun() {
+    try { localStorage.setItem(RUNS_KEY, JSON.stringify({ day: pacificDay(), n: runsToday() + 1 })); } catch (e) {}
+  }
+
+  let topList = [];
+  let searchMode = false;
+  let searchPool = [];
+  let shownCount = 100;
+  const avg = c => c.videoCount ? c.viewCount / c.videoCount : 0;
+
+  function fmtSubs(c) {
+    if (c.hiddenSubs) return '非公開';
+    const n = c.subscriberCount;
+    if (n >= 10000) return (n / 10000).toFixed(n >= 1000000 ? 0 : 1).replace(/\.0$/, '') + '万人';
+    return n.toLocaleString('ja-JP') + '人';
+  }
+  function headerHtml() {
+    return `<div class="result-head"><p>${topList.length.toLocaleString()}件見つかりました（登録者数が多い順）</p></div>`;
+  }
+  function statsHtml(c) {
+    const d = c.publishedAt ? new Date(c.publishedAt) : null;
+    const opened = d && !isNaN(d) ? `${d.getFullYear()}年${d.getMonth() + 1}月` : '不明';
+    const a = Math.round(avg(c));
+    return `<span class="subscriber-count" title="${c.hiddenSubs ? '' : c.subscriberCount.toLocaleString('ja-JP') + '人（概算）'}">登録者 ${fmtSubs(c)}</span>` +
+           `<span class="meta">総再生 ${c.viewCount.toLocaleString('ja-JP')} 回 ・ 動画 ${c.videoCount.toLocaleString('ja-JP')} 本 ・ 1本平均 ${a.toLocaleString('ja-JP')} 回 ・ 開設 ${opened}</span>`;
+  }
+
+  function filterAndShow(pool, showExtend) {
+    const { min, max } = getRange();
+    const words = searchMode ? norm(searchQuery).split(/\s+/).filter(Boolean) : [];
+    topList = pool
+      .filter(c => words.every(w => norm(c.title).includes(w)))
+      .filter(c => (isNaN(min) || c.subscriberCount >= min) && (isNaN(max) || c.subscriberCount <= max))
+      .sort((a, b) => b.subscriberCount - a.subscriberCount);
+    shownCount = 100;
+    renderTop(showExtend);
+  }
+
+  function renderTop(showExtend = true) {
+    extendBtn.hidden = !showExtend;
+    if (topList.length === 0) {
+      channelListEl.innerHTML = '<p>条件に合うチャンネルがありません。</p>';
+      moreBtn.hidden = true;
+      return;
     }
-
-    function headerHtml() {
-      let hint = '';
-      return `<div class="result-head"><p>${topList.length.toLocaleString()}件見つかりました（${SORT_LABELS.subs}）${hint}</p>` +
-             `<button class="csv-btn" id="csvBtn">CSVで保存</button></div>`;
-    }
-
-    function statsHtml(c) {
-      const d = c.publishedAt ? new Date(c.publishedAt) : null;
-      const opened = d && !isNaN(d) ? `${d.getFullYear()}年${d.getMonth() + 1}月` : '不明';
-      const a = Math.round(avg(c));
-      return `<span class="subscriber-count" title="${c.hiddenSubs ? '' : c.subscriberCount.toLocaleString('ja-JP') + '人（概算）'}">登録者 ${fmtSubs(c)}</span>` +
-             `<span class="meta">総再生 ${c.viewCount.toLocaleString('ja-JP')} 回 ・ 動画 ${c.videoCount.toLocaleString('ja-JP')} 本 ・ 1本平均 ${a.toLocaleString('ja-JP')} 回 ・ 開設 ${opened}</span>`;
-    }
-
-    function filterAndShow(pool, showExtend) {
-      const { min, max } = getRange();
-      const base = pool;
-      const words = searchMode
-        ? norm(searchQuery).split(/\s+/).filter(Boolean)
-        : [];
-
-      topList = base
-        .filter(c => words.every(w => norm(c.title).includes(w)))
-        .filter(c =>
-          (isNaN(min) || c.subscriberCount >= min) &&
-          (isNaN(max) || c.subscriberCount <= max)
-        )
-        .sort(SORTERS.subs);
-
-      shownCount = 100;
-      renderTop(showExtend);
-    }
-
-    function renderTop(showExtend = true) {
-      extendBtn.hidden = !showExtend;
-      if (topList.length === 0) {
-        channelListEl.innerHTML = '<p>条件に合うチャンネルがありません。</p>';
-        moreBtn.hidden = true;
-        return;
-      }
-      channelListEl.innerHTML = headerHtml() + topList.slice(0, shownCount).map((c, i) => `
-        <div class="channel-card">
-          <span class="rank">${i + 1}</span>
-          <img src="${escapeHtml(c.thumbnail)}" alt="" loading="lazy">
-          <div class="channel-info">
-            <a href="https://www.youtube.com/channel/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a>
-            ${statsHtml(c)}
-            ${c.desc ? `<span class="desc">${escapeHtml(c.desc)}</span>` : ''}
-          </div>
-          <button class="fav ${favs[c.id] ? 'on' : ''}" data-id="${escapeHtml(c.id)}" aria-label="お気に入り" title="お気に入り">${favs[c.id] ? '★' : '☆'}</button>
+    channelListEl.innerHTML = headerHtml() + topList.slice(0, shownCount).map((c, i) => `
+      <div class="channel-card">
+        <span class="rank">${i + 1}</span>
+        <img src="${escapeHtml(c.thumbnail)}" alt="" loading="lazy">
+        <div class="channel-info">
+          <a href="https://www.youtube.com/channel/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a>
+          ${statsHtml(c)}
+          ${c.desc ? `<span class="desc">${escapeHtml(c.desc)}</span>` : ''}
         </div>
-      `).join('');
-      moreBtn.hidden = shownCount >= topList.length;
-    }
+        <button class="fav ${favs[c.id] ? 'on' : ''}" data-id="${escapeHtml(c.id)}" aria-label="お気に入り" title="お気に入り">${favs[c.id] ? '★' : '☆'}</button>
+      </div>
+    `).join('');
+    moreBtn.hidden = shownCount >= topList.length;
+  }
 
-    channelListEl.addEventListener('click', e => {
-      const favBtn = e.target.closest('.fav');
-      if (favBtn) {
-        const id = favBtn.dataset.id;
-        const c = topList.find(x => x.id === id);
-        if (!c) return;
-        if (favs[id]) delete favs[id]; else favs[id] = c;
-        saveFavs();
-        favBtn.classList.toggle('on', !!favs[id]);
-        favBtn.textContent = favs[id] ? '★' : '☆';
-        return;
+  channelListEl.addEventListener('click', e => {
+    const favBtn = e.target.closest('.fav');
+    if (!favBtn) return;
+    const id = favBtn.dataset.id;
+    const c = topList.find(x => x.id === id);
+    if (!c) return;
+    if (favs[id]) delete favs[id]; else favs[id] = c;
+    saveFavs();
+    favBtn.classList.toggle('on', !!favs[id]);
+    favBtn.textContent = favs[id] ? '★' : '☆';
+  });
+
+  moreBtn.addEventListener('click', () => {
+    shownCount += 100;
+    renderTop(!extendBtn.hidden || !searchMode);
+  });
+
+  async function searchChannels(query) {
+    channelListEl.innerHTML = '<p>🔍 検索中…</p>';
+    moreBtn.hidden = true;
+    extendBtn.hidden = true;
+    try {
+      const pool = new Map();
+      let pageToken = '';
+      for (let page = 0; page < 2; page++) {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(query)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}` +
+                    (pageToken ? `&pageToken=${pageToken}` : '');
+        const searchData = await (await fetch(url)).json();
+        if (searchData.error) throw new Error(searchData.error.message);
+        const ids = (searchData.items || []).map(it => it.id.channelId);
+        if (ids.length === 0) break;
+        const chUrl = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${ids.join(',')}&key=${API_KEY}`;
+        const chData = await (await fetch(chUrl)).json();
+        if (chData.error) throw new Error(chData.error.message);
+        (chData.items || []).forEach(it => { const c = toChannel(it); if (c) pool.set(c.id, c); });
+        pageToken = searchData.nextPageToken;
+        if (!pageToken) break;
       }
-      if (e.target.closest('#csvBtn')) downloadCsv();
-    });
-
-    function downloadCsv() {
-      const q = s => `"${String(s).replace(/"/g, '""')}"`;
-      const rows = [['順位', 'チャンネル名', 'URL', '登録者数', '総再生回数', '動画本数', '開設日']];
-      topList.forEach((c, i) => rows.push([
-        i + 1, q(c.title), `https://www.youtube.com/channel/${c.id}`,
-        c.hiddenSubs ? '非公開' : c.subscriberCount, c.viewCount, c.videoCount, (c.publishedAt || '').slice(0, 10)
-      ]));
-      const blob = new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'youtube-channels.csv';
-      a.click();
-      URL.revokeObjectURL(a.href);
+      searchQuery = query;
+      searchMode = true;
+      searchPool = [...pool.values()];
+      filterAndShow(searchPool, false);
+    } catch (err) {
+      console.error(err);
+      channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
     }
+  }
 
-    moreBtn.addEventListener('click', () => {
-      shownCount += 100;
-      renderTop(!extendBtn.hidden || !searchMode);
-    });
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(TOP_CACHE_KEY) || 'null') || null; } catch (e) { return null; }
+  }
+  function writeCache(items) {
+    try { localStorage.setItem(TOP_CACHE_KEY, JSON.stringify({ time: Date.now(), items })); } catch (e) {}
+  }
+  function updateExtendLabel(n) {
+    const left = MAX_RUNS_PER_DAY - runsToday();
+    extendBtn.textContent = `もっと探す（あと${left}回／候補 ${n.toLocaleString()}件）`;
+  }
+  function showFromCache() {
+    const c = readCache();
+    if (!c) return;
+    updateExtendLabel(c.items.length);
+    searchMode = false;
+    filterAndShow(c.items, true);
+  }
 
-    async function searchChannels(query) {
-      channelListEl.innerHTML = '<p>🔍 検索中…</p>';
-      moreBtn.hidden = true;
-      extendBtn.hidden = true;
-      try {
-        const pool = new Map();
-        let pageToken = '';
-        for (let page = 0; page < 2; page++) {
-          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(query)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}` +
-                      (pageToken ? `&pageToken=${pageToken}` : '');
-          const searchData = await (await fetch(url)).json();
-          if (searchData.error) throw new Error(searchData.error.message);
-          const ids = (searchData.items || []).map(it => it.id.channelId);
-          if (ids.length === 0) break;
-
-          const chUrl = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${ids.join(',')}&key=${API_KEY}`;
-          const chData = await (await fetch(chUrl)).json();
-          if (chData.error) throw new Error(chData.error.message);
-          (chData.items || []).forEach(it => { const c = toChannel(it); if (c) pool.set(c.id, c); });
-
-          pageToken = searchData.nextPageToken;
-          if (!pageToken) break;
-        }
-        searchQuery = query;
-        searchMode = true;
-        searchPool = [...pool.values()];
-        filterAndShow(searchPool, false);
-      } catch (err) {
-        console.error(err);
-        channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
+  /** ランダムな9ジャンルで検索し、保存済みの候補に追加する（1日10回まで） */
+  async function genreSearch() {
+    if (runsToday() >= MAX_RUNS_PER_DAY) { alert(`今日はあと0回です。明日また探せます。`); return; }
+    searchBtn.disabled = true;
+    extendBtn.disabled = true;
+    channelListEl.innerHTML = '<p>検索中…</p>';
+    moreBtn.hidden = true;
+    const genres = [...GENRE_POOL].sort(() => Math.random() - 0.5).slice(0, GENRES_PER_RUN);
+    try {
+      const idLists = await Promise.all(genres.map(async q => {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(q)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}`;
+        const data = await (await fetch(url)).json();
+        if (data.error) throw new Error(data.error.message);
+        return (data.items || []).map(it => it.id.channelId);
+      }));
+      addRun();
+      const cached = readCache();
+      const known = new Map((cached ? cached.items : []).map(c => [c.id, c]));
+      const newIds = [...new Set(idLists.flat())].filter(id => !known.has(id));
+      for (let i = 0; i < newIds.length; i += 50) {
+        const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${newIds.slice(i, i + 50).join(',')}&key=${API_KEY}`;
+        const data = await (await fetch(url)).json();
+        if (data.error) throw new Error(data.error.message);
+        (data.items || []).forEach(it => { const c = toChannel(it); if (c) known.set(c.id, c); });
       }
+      writeCache([...known.values()]);
+      showFromCache();
+    } catch (err) {
+      console.error(err);
+      channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
+    } finally {
+      searchBtn.disabled = false;
+      extendBtn.disabled = false;
     }
+  }
+  extendBtn.addEventListener('click', genreSearch);
 
-    function readCache() {
-      try {
-        const cached = JSON.parse(localStorage.getItem(TOP_CACHE_KEY) || 'null');
-        return cached || null;
-      } catch (e) { return null; }
-    }
-
-    function writeCache(items) {
-      try { localStorage.setItem(TOP_CACHE_KEY, JSON.stringify({ time: Date.now(), items })); } catch (e) {}
-    }
-
-    function updateExtendLabel(n) {
-      const left = MAX_RUNS_PER_DAY - runsToday();
-      extendBtn.textContent = `もっと探す（あと${left}回／候補 ${n.toLocaleString()}件）`;
-    }
-    function showFromCache() {
-      const c = readCache();
-      if (!c) return;
-      updateExtendLabel(c.items.length);
-      searchMode = false;
-      filterAndShow(c.items, true);
-    }
-
-    /** ランダムな9ジャンルで検索し、保存済みの候補に追加する（1日10回まで） */
-    async function genreSearch() {
-      if (runsToday() >= MAX_RUNS_PER_DAY) { alert(`今日はあと0回です。明日また探せます。`); return; }
-
-      searchBtn.disabled = true;
-      extendBtn.disabled = true;
-      channelListEl.innerHTML = '<p>検索中…</p>';
-      moreBtn.hidden = true;
-      const genres = [...GENRE_POOL].sort(() => Math.random() - 0.5).slice(0, GENRES_PER_RUN);
-      try {
-        const idLists = await Promise.all(genres.map(async q => {
-          const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(q)}&regionCode=JP&relevanceLanguage=ja&order=relevance&maxResults=50&key=${API_KEY}`;
-          const data = await (await fetch(url)).json();
-          if (data.error) throw new Error(data.error.message);
-          return (data.items || []).map(it => it.id.channelId);
-        }));
-        addRun();
-        const cached = readCache();
-        const known = new Map((cached ? cached.items : []).map(c => [c.id, c]));
-        const newIds = [...new Set(idLists.flat())].filter(id => !known.has(id));
-        for (let i = 0; i < newIds.length; i += 50) {
-          const url = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${newIds.slice(i, i + 50).join(',')}&key=${API_KEY}`;
-          const data = await (await fetch(url)).json();
-          if (data.error) throw new Error(data.error.message);
-          (data.items || []).forEach(it => { const c = toChannel(it); if (c) known.set(c.id, c); });
-        }
-        writeCache([...known.values()]);
-        showFromCache();
-      } catch (err) {
-        console.error(err);
-        channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
-      } finally {
-        searchBtn.disabled = false;
-        extendBtn.disabled = false;
+  function refilter() {
+    if (!validateRange()) return;
+    if (searchMode) {
+      filterAndShow(searchPool, false);
+    } else {
+      const cached = readCache();
+      if (cached) {
+        updateExtendLabel(cached.items.length);
+        filterAndShow(cached.items, true);
       }
     }
-    extendBtn.addEventListener('click', genreSearch);
+  }
+  minCountInput.addEventListener('input', refilter);
+  maxCountInput.addEventListener('input', refilter);
 
-    function refilter() {
-      if (!validateRange()) return;
-      if (searchMode) {
-        filterAndShow(searchPool, false);
-      } else {
-        const cached = readCache();
-        if (cached) {
-          updateExtendLabel(cached.items.length);
-          filterAndShow(cached.items, true);
-        }
-      }
-    }
-
-    minCountInput.addEventListener('input', refilter);
-    maxCountInput.addEventListener('input', refilter);
-    minCountInput.addEventListener('change', () => { autofillRange('min'); refilter(); });
-    maxCountInput.addEventListener('change', () => { autofillRange('max'); refilter(); });
-
-    document.querySelectorAll('.chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        minCountInput.value = btn.dataset.min ?? '';
-        maxCountInput.value = btn.dataset.max ?? '';
-        clearFormError();
-        refilter();
-      });
-    });
-
-    resetRangeBtn.addEventListener('click', () => {
-      minCountInput.value = '';
-      maxCountInput.value = '';
-      clearFormError();
+  document.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      minCountInput.value = btn.dataset.min;
+      maxCountInput.value = btn.dataset.max;
       refilter();
     });
+  });
+  resetRangeBtn.addEventListener('click', () => {
+    minCountInput.value = '';
+    maxCountInput.value = '';
+    refilter();
+    clearFormError();
+  });
 
-    searchBtn.addEventListener('click', async () => {
-      if (!validateRange()) return;
-      const query = searchInput.value.trim();
-      if (!query) { await genreSearch(); return; }
-      searchBtn.disabled = true;
-      searchBtn.textContent = '検索中…';
-      try { await searchChannels(query); }
-      finally { searchBtn.disabled = false; searchBtn.textContent = '検索'; }
-    });
+  searchBtn.addEventListener('click', async () => {
+    if (!validateRange()) return;
+    const query = searchInput.value.trim();
+    if (!query) { await genreSearch(); return; }
+    searchBtn.disabled = true;
+    searchBtn.textContent = '検索中…';
+    try { await searchChannels(query); }
+    finally { searchBtn.disabled = false; searchBtn.textContent = '検索'; }
+  });
+  searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') searchBtn.click();
+  });
 
-    searchInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') searchBtn.click();
+  // 大きいスクロールバー
+  (() => {
+    const track = $('scrollTrack'), thumb = $('scrollThumb'), root = document.documentElement;
+    let grab = null; // つまみ内のつかんだ位置
+    const maxScroll = () => root.scrollHeight - root.clientHeight;
+    function update() {
+      track.hidden = maxScroll() <= 0;
+      if (track.hidden) return;
+      const h = Math.max(64, track.clientHeight * root.clientHeight / root.scrollHeight);
+      thumb.style.height = h + 'px';
+      thumb.style.top = (track.clientHeight - h) * Math.min(1, window.scrollY / maxScroll()) + 'px';
+    }
+    function drag(e) {
+      const room = track.clientHeight - thumb.offsetHeight;
+      const y = e.clientY - track.getBoundingClientRect().top - grab;
+      window.scrollTo(0, maxScroll() * Math.max(0, Math.min(1, y / room)));
+    }
+    track.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      grab = e.target === thumb ? e.clientY - thumb.getBoundingClientRect().top : thumb.offsetHeight / 2;
+      track.setPointerCapture(e.pointerId);
+      drag(e);
     });
+    track.addEventListener('pointermove', e => { if (grab !== null) drag(e); });
+    track.addEventListener('lostpointercapture', () => { grab = null; });
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    new ResizeObserver(update).observe(document.body);
+    update();
+  })();
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const cached = readCache();
-      if (cached && cached.items.length) {
-        updateExtendLabel(cached.items.length);
-        searchMode = false;
-        filterAndShow(cached.items, true);
-      } else {
-        channelListEl.innerHTML = '<p>「検索」を押すと始まります。</p>';
-      }
-    });
-  </script>
+  const firstCache = readCache();
+  if (firstCache && firstCache.items.length) {
+    showFromCache();
+  } else {
+    channelListEl.innerHTML = '<p>「検索」を押すと始まります。</p>';
+  }
+</script>
 </body>
 </html>
