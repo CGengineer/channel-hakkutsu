@@ -397,7 +397,6 @@
 
   <h1><svg width='1.1em' height='1.1em' style='vertical-align:-0.15em;margin-right:0.3em' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#ff9800'/><circle cx='28' cy='28' r='13' fill='none' stroke='#121212' stroke-width='6'/><path d='M38 38 L52 52' stroke='#121212' stroke-width='7' stroke-linecap='round'/><path d='M24 21 L24 35 L36 28 Z' fill='#121212'/></svg>チャンネル発掘</h1>
   <p style="margin:0 0 6px;color:#aaa;text-align:center;">日本のYouTubeチャンネルを、登録者数の範囲で探せます</p>
-  <p id="quotaInfo" style="margin:0 0 20px;color:#888;font-size:0.85rem;text-align:center;"></p>
 
   <div class="search-box">
     <input id="searchInput" type="text" placeholder="チャンネル名で検索（空欄なら人気ジャンルから探します）">
@@ -405,8 +404,8 @@
     <div class="range-wrap">
       <div class="range-label">登録者数（万人）</div>
       <div class="range-group">
-        <input id="minCountInput" type="number" inputmode="numeric" min="0" step="1" placeholder="下限">
-        <input id="maxCountInput" type="number" inputmode="numeric" min="0" step="1" placeholder="上限">
+        <input id="minCountInput" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="下限">
+        <input id="maxCountInput" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="上限">
       </div>
     </div>
 
@@ -417,7 +416,7 @@
     <button type="button" class="chip" data-min="0" data-max="1">〜1万人</button>
     <button type="button" class="chip" data-min="1" data-max="10">1万〜10万人</button>
     <button type="button" class="chip" data-min="10" data-max="100">10万〜100万人</button>
-    <button type="button" class="chip" data-min="100" data-max="">100万人〜</button>
+    <button type="button" class="chip" data-min="100" data-max="1000">100万〜1000万人</button>
     <button id="resetRangeBtn" type="button" class="reset-btn">リセット</button>
   </div>
 
@@ -428,55 +427,16 @@
 
   <div class="more-buttons">
     <button id="moreBtn" hidden>もっと見る（+100）</button>
-    <button id="extendBtn" hidden>ランダムな9ジャンルで探す</button>
+    <button id="extendBtn" hidden>もっと探す</button>
   </div>
   </div>
 
-  <details class="notes">
-    <summary>ご利用上の注意（結果が少ない・出てこないとき）</summary>
-    <ul>
-      <li><b>全チャンネルから探しているわけではありません。</b>YouTube には、チャンネルを全件取得する方法や、登録者数で検索する方法がありません。キーワード検索などで集めた「候補」の中から、絞り込みと並べ替えをしています。</li>
-      <li><b>候補に入らなかったチャンネルは表示されません。</b>特に登録者数の少ないチャンネルは数が非常に多く、候補から漏れやすくなっています。「ランダムな9ジャンルで探す」を押すと、候補が増えます（1回あたり約1,000クォータ）。</li>
-      <li><b>登録者数の範囲は、集めた候補の中での絞り込みです。</b>範囲を変えても通信はせず、手元の候補から即座に絞り込みます。</li>
-      <li>登録者数は YouTube が概算（上位3桁）で返す数値です。登録者数を非公開にしているチャンネルは「非公開」と表示し、登録者数順では最後になります。</li>
-      <li>キーワードなしで出る一覧は、複数ジャンルのキーワードで集めた候補の中での順位で、日本全体の正式なランキングではありません。候補とお気に入りはこのブラウザに保存されます（候補は24時間）。</li>
-      <li>「quota」のエラーが出たときは、YouTube API の1日の利用上限に達しています。日本時間の夕方ごろにリセットされます。</li>
-    </ul>
-  </details>
+
 
   <script>
     const API_KEY = 'AIzaSyA21PXUPhrKXLc-O-ctxgKmNcFlvnIDTdw';
 
-    const QUOTA_KEY = 'jpQuotaUsedV1';
     const pacificDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
-
-    function quotaUsed() {
-      try {
-        const q = JSON.parse(localStorage.getItem(QUOTA_KEY) || 'null');
-        return q && q.day === pacificDay() ? q.used : 0;
-      } catch (e) {
-        return 0;
-      }
-    }
-
-    function addQuota(n) {
-      try {
-        localStorage.setItem(QUOTA_KEY, JSON.stringify({ day: pacificDay(), used: quotaUsed() + n }));
-      } catch (e) {}
-      renderQuota();
-    }
-
-    function renderQuota() {
-      const el = document.getElementById('quotaInfo');
-      if (el) el.textContent = `今日の推定クォータ使用量：${quotaUsed().toLocaleString()} / 10,000（このブラウザ分のみ・日本時間の夕方にリセット）`;
-    }
-
-    const _origFetch = window.fetch.bind(window);
-    window.fetch = (input, ...rest) => {
-      const u = String(input);
-      if (u.includes('googleapis.com/youtube/v3/')) addQuota(u.includes('/v3/search') ? 100 : 1);
-      return _origFetch(input, ...rest);
-    };
 
     const searchInput = document.getElementById('searchInput');
     const minCountInput = document.getElementById('minCountInput');
@@ -631,11 +591,6 @@
 
     function headerHtml() {
       let hint = '';
-      if (topList.length < 30) {
-        hint = searchMode
-          ? '<br>※ キーワード検索は最大50件の候補から絞り込んでいます。条件をゆるめるか、別のキーワードをお試しください。'
-          : '<br>※ 候補の中から絞り込んでいるため、少なめです。範囲をゆるめるか、下の「ランダムな9ジャンルで探す」で候補を増やしてください。';
-      }
       return `<div class="result-head"><p>${topList.length.toLocaleString()}件見つかりました（${SORT_LABELS.subs}）${hint}</p>` +
              `<button class="csv-btn" id="csvBtn">CSVで保存</button></div>`;
     }
@@ -770,7 +725,7 @@
 
     function updateExtendLabel(n) {
       const left = MAX_RUNS_PER_DAY - runsToday();
-      extendBtn.textContent = `ランダムな${GENRES_PER_RUN}ジャンルで探す（約${GENRES_PER_RUN * 100}クォータ／今日あと${left}回／候補 ${n.toLocaleString()}件）`;
+      extendBtn.textContent = `もっと探す（あと${left}回／候補 ${n.toLocaleString()}件）`;
     }
     function showFromCache() {
       const c = readCache();
@@ -782,9 +737,7 @@
 
     /** ランダムな9ジャンルで検索し、保存済みの候補に追加する（1日10回まで） */
     async function genreSearch() {
-      if (runsToday() >= MAX_RUNS_PER_DAY) { alert(`今日は${MAX_RUNS_PER_DAY}回まで探索しました。日本時間の夕方にリセットされます。`); return; }
-      const cost = GENRES_PER_RUN * 100;
-      if (!confirm(`ランダムな${GENRES_PER_RUN}ジャンルで探します。クォータを約${cost.toLocaleString()}使います（今日あと${MAX_RUNS_PER_DAY - runsToday()}回）。実行しますか？`)) return;
+      if (runsToday() >= MAX_RUNS_PER_DAY) { alert(`今日はあと0回です。明日また探せます。`); return; }
 
       searchBtn.disabled = true;
       extendBtn.disabled = true;
@@ -810,7 +763,6 @@
         }
         writeCache([...known.values()]);
         showFromCache();
-        alert(`今回のジャンル：${genres.join('、')}\n新しく ${newIds.length} 件の候補が見つかりました（国・日本語で絞る前の数）。`);
       } catch (err) {
         console.error(err);
         channelListEl.innerHTML = `<p>エラー: ${escapeHtml(err.message)}</p>`;
@@ -870,14 +822,13 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
-      renderQuota();
       const cached = readCache();
       if (cached && cached.items.length) {
         updateExtendLabel(cached.items.length);
         searchMode = false;
         filterAndShow(cached.items, true);
       } else {
-        channelListEl.innerHTML = '<p>上の「検索」を押すと始まります。<br>（キーワード空欄：ランダムな9ジャンルで約900クォータ・1日10回まで／キーワードあり：約200クォータ）</p>';
+        channelListEl.innerHTML = '<p>「検索」を押すと始まります。</p>';
       }
     });
   </script>
