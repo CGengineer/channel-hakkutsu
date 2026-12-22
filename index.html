@@ -314,6 +314,9 @@
   function writeCache(items) {
     try { localStorage.setItem(TOP_CACHE_KEY, JSON.stringify({ time: Date.now(), items })); } catch (e) {}
   }
+  function updateSearchLabel() {
+    searchBtn.textContent = `検索（本日残り${Math.max(0, MAX_RUNS_PER_DAY - runsToday())}回）`;
+  }
   function updateExtendLabel(n) {
     const left = MAX_RUNS_PER_DAY - runsToday();
     extendBtn.textContent = `もっと探す（あと${left}回／候補 ${n.toLocaleString()}件）`;
@@ -343,6 +346,7 @@
         return (data.items || []).map(it => it.id.channelId);
       }));
       addRun();
+      updateSearchLabel();
       const cached = readCache();
       const known = new Map((cached ? cached.items : []).map(c => [c.id, c]));
       const newIds = [...new Set(idLists.flat())].filter(id => !known.has(id));
@@ -400,7 +404,7 @@
     searchBtn.disabled = true;
     searchBtn.textContent = '検索中…';
     try { await searchChannels(query); }
-    finally { searchBtn.disabled = false; searchBtn.textContent = '検索'; }
+    finally { searchBtn.disabled = false; updateSearchLabel(); }
   });
   searchInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') searchBtn.click();
@@ -461,6 +465,7 @@
   window.addEventListener('scroll', () => { topBtn.hidden = window.scrollY < 600; }, { passive: true });
   topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+  updateSearchLabel();
   const firstCache = readCache();
   if (firstCache && firstCache.items.length) {
     showFromCache();
