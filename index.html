@@ -6,7 +6,7 @@
 <title>チャンネル発掘｜日本のYouTubeチャンネル</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff9800'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23121212' stroke-width='6'/%3E%3Cpath d='M38 38 L52 52' stroke='%23121212' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M24 21 L24 35 L36 28 Z' fill='%23121212'/%3E%3C/svg%3E">
 <style>
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:#121212; color:#e0e0e0; display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:20px 44px 20px 20px; box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:#121212; color:#e0e0e0; display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:20px; box-sizing:border-box; }
   h1 { color:#ff9800; margin-bottom:1rem; text-align:center; }
   button { padding:.8rem 1.5rem; font-size:1rem; border:none; border-radius:4px; background:#333; color:#fff; cursor:pointer; transition:background .3s; }
   button:hover { background:#444; }
@@ -47,11 +47,12 @@
   /* 大きいスクロールバー（PC・スマホ共通） */
   html { scrollbar-width:none; }
   html::-webkit-scrollbar { display:none; }
-  #scrollTrack { position:fixed; top:0; right:0; bottom:0; width:32px; background:#1e1e1e; border-left:1px solid #333; touch-action:none; cursor:pointer; z-index:10; }
-  #scrollThumb { position:absolute; top:0; left:4px; right:4px; background:#ff9800; border-radius:12px; }
+  #scrollTrack { position:fixed; top:0; right:0; bottom:0; width:16px; touch-action:none; cursor:pointer; z-index:10; }
+  #scrollThumb { position:absolute; top:0; left:4px; right:3px; background:#666; border-radius:999px; }
+  #scrollTrack:hover #scrollThumb, #scrollTrack:active #scrollThumb { background:#999; }
 
   @media (max-width:600px) {
-    body { padding:12px 40px 12px 12px; }
+    body { padding:12px 18px 12px 12px; }
     h1 { font-size:1.5rem; }
     .range-wrap, #formError, #searchBtn { max-width:100%; }
     .range-group { flex-direction:column; gap:8px; }
